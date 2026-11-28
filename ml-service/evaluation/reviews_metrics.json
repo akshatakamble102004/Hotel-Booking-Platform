@@ -1,0 +1,71 @@
+{
+  "task": "Review sentiment (Negative / Neutral / Positive) + rating-text inconsistency",
+  "data_source": "synthetic-demo",
+  "data_source_note": "SYNTHETIC demo corpus (Datafiniti file not present). Metrics are NOT comparable to the paper.",
+  "split": "GroupShuffleSplit by hotel, 80/20",
+  "train_rows": 4758,
+  "test_rows": 1155,
+  "models": {
+    "naive_bayes": {
+      "macro_f1": 0.6897,
+      "accuracy": 0.7212,
+      "macro_auc_ovr": 0.8779,
+      "inconsistency_auc": 0.9755,
+      "flag_threshold": 0.375,
+      "flag_f1": 0.8466,
+      "selection_score": 0.8326
+    },
+    "linear_svm": {
+      "macro_f1": 0.6899,
+      "accuracy": 0.7134,
+      "macro_auc_ovr": 0.867,
+      "inconsistency_auc": 0.9795,
+      "flag_threshold": 0.325,
+      "flag_f1": 0.8272,
+      "selection_score": 0.8347
+    },
+    "logistic_regression": {
+      "macro_f1": 0.698,
+      "accuracy": 0.7152,
+      "macro_auc_ovr": 0.8608,
+      "inconsistency_auc": 0.9716,
+      "flag_threshold": 0.45,
+      "flag_f1": 0.8235,
+      "selection_score": 0.8348
+    }
+  },
+  "selected_model": "logistic_regression",
+  "selection_metric": "mean(macro_f1, inconsistency_auc)",
+  "per_class": {
+    "Negative": {
+      "precision": 0.6743,
+      "recall": 0.7243,
+      "f1-score": 0.6984,
+      "support": 243.0
+    },
+    "Neutral": {
+      "precision": 0.6121,
+      "recall": 0.5476,
+      "f1-score": 0.578,
+      "support": 389.0
+    },
+    "Positive": {
+      "precision": 0.8004,
+      "recall": 0.8356,
+      "f1-score": 0.8176,
+      "support": 523.0
+    }
+  },
+  "inconsistency_detection": {
+    "roc_auc": 0.9716,
+    "flipped_test_reviews": 75,
+    "flag_threshold": 0.45,
+    "method": "10% of polar test reviews get the opposite star rating"
+  },
+  "model_version": "reviews-20261124162210",
+  "paper_reference": {
+    "macro_f1": 0.631,
+    "inconsistency_auc": 0.962
+  },
+  "trained_at": "2026-11-24T16:22:10.294001+00:00"
+}

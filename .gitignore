@@ -1,0 +1,31 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+coverage/
+*.log
+.DS_Store
+
+# Uploaded files (KYC documents are private; panoramas are user uploads)
+backend/storage/kyc/*
+!backend/storage/kyc/.gitkeep
+backend/storage/public/panoramas/*
+!backend/storage/public/panoramas/.gitkeep
+backend/.embedded-pg/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Datasets are downloaded / placed locally, not committed
+ml-service/datasets/raw/*
+!ml-service/datasets/raw/.gitkeep
+ml-service/datasets/processed/*
+!ml-service/datasets/processed/.gitkeep
+
+# Trained model binaries are regenerated with `python -m training.train_all`
+# (evaluation/*.json metrics ARE committed as the record of locally evaluated results)
+ml-service/saved_models/*.joblib

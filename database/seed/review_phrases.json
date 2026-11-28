@@ -1,0 +1,42 @@
+{
+  "_note": "DEMO DATA. Sentence templates used to synthesise demo reviews. Not real guest reviews.",
+  "Room & Comfort": {
+    "positive": ["The room was spacious and the bed was incredibly comfortable.", "Our room was quiet, bright and very comfortable.", "Lovely room with a great view and a comfy bed.", "The air conditioning worked perfectly and the room felt cosy."],
+    "neutral": ["The room was average in size, nothing special.", "Room was okay for a short stay."],
+    "negative": ["The room was tiny and the mattress was uncomfortable.", "Our room was noisy and the air conditioning barely worked.", "The bed was hard and the room smelled musty."]
+  },
+  "Staff & Service": {
+    "positive": ["The staff were friendly and incredibly helpful.", "Reception staff went out of their way to help us.", "Service was excellent and check-in was quick."],
+    "neutral": ["Staff were polite but a little slow.", "Service was fine, nothing memorable."],
+    "negative": ["The staff were rude and unhelpful.", "Check-in took over an hour and nobody apologised.", "Front desk ignored our complaints."]
+  },
+  "Cleanliness": {
+    "positive": ["Everything was spotless and very clean.", "Housekeeping kept the room immaculate every day.", "The bathroom was sparkling clean."],
+    "neutral": ["Cleanliness was acceptable.", "The room was reasonably clean."],
+    "negative": ["The room was dirty and the sheets were stained.", "The bathroom was filthy with mould in the shower.", "Dust everywhere and the carpet was dirty."]
+  },
+  "Food & Dining": {
+    "positive": ["Breakfast was delicious with a great variety.", "The restaurant served excellent Thai food.", "Loved the fresh fruit and coffee at breakfast."],
+    "neutral": ["Breakfast was standard.", "The food was okay but limited."],
+    "negative": ["Breakfast was cold and the choice was poor.", "The restaurant food was bland and overpriced.", "Coffee was terrible and the buffet ran out early."]
+  },
+  "Location": {
+    "positive": ["The location is perfect, close to the Skytrain and shops.", "Great location within walking distance of restaurants.", "Easy to get around from here, the location is excellent."],
+    "neutral": ["The location is fine if you use taxis.", "Location was convenient enough."],
+    "negative": ["The location is far from everything.", "Hard to find and nothing nearby within walking distance."]
+  },
+  "Cost-effectiveness": {
+    "positive": ["Great value for money.", "Very reasonable price for what you get.", "Excellent value, would book again at this price."],
+    "neutral": ["Price was fair for the area.", "Average value for money."],
+    "negative": ["Overpriced for the quality.", "Not worth the money at all.", "Far too expensive for such a basic hotel."]
+  },
+  "sustainability": {
+    "positive": ["Loved the eco-friendly touches like refill stations and no single-use plastic.", "Great to see solar panels and a recycling programme.", "The towel reuse programme and water-saving showers were a nice green touch."],
+    "negative": ["Lots of single-use plastic everywhere, not very eco-friendly."]
+  },
+  "titles": {
+    "positive": ["Wonderful stay", "Highly recommended", "Excellent hotel", "Would come back", "Great experience"],
+    "neutral": ["Decent stay", "Okay for the price", "Average hotel"],
+    "negative": ["Disappointing", "Would not recommend", "Not as expected", "Poor experience"]
+  }
+}

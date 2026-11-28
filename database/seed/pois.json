@@ -1,0 +1,14 @@
+{
+  "_note": "DEMO DATA. Generic place names used to synthesise nearby points of interest around each demo hotel when OpenStreetMap access is disabled. Set ENABLE_EXTERNAL_APIS=true to use real OpenStreetMap data.",
+  "categories": {
+    "restaurant": { "count": 9, "indoor": true, "names": ["Baan Thai Kitchen", "Spice Route Eatery", "Riverside Noodle House", "Golden Basil Restaurant", "Street Wok Diner", "Mango Tree Table", "Siam Curry House", "Lemongrass Grill", "Tom Yum Corner", "Coconut Leaf Bistro", "Jasmine Rice Canteen", "Charcoal Satay Bar"], "priceLevels": [1, 1, 2, 2, 3], "interests": ["food", "nightlife"] },
+    "cafe": { "count": 5, "indoor": true, "names": ["Bean There Cafe", "Monsoon Coffee Lab", "Morning Lotus Cafe", "Little Teak Coffee", "Roastery 88", "Cha Yen Corner", "Paper Plane Cafe"], "priceLevels": [1, 1, 2], "interests": ["food", "relaxation"] },
+    "hospital": { "count": 2, "indoor": true, "names": ["City General Hospital", "Central Medical Centre", "Riverside Clinic & Hospital"], "priceLevels": [0], "interests": [] },
+    "pharmacy": { "count": 3, "indoor": true, "names": ["Good Health Pharmacy", "24h Pharmacy", "Care Plus Drugstore", "Neighbourhood Pharmacy"], "priceLevels": [0], "interests": [] },
+    "shopping": { "count": 4, "indoor": true, "names": ["Central Plaza Mall", "Night Bazaar Market", "Artisan Craft Market", "Gem Shopping Arcade", "Weekend Flea Market", "Silk & Spice Market"], "priceLevels": [1, 2, 3], "interests": ["shopping", "nightlife", "culture"] },
+    "atm": { "count": 3, "indoor": false, "names": ["Bank ATM", "Kiosk ATM", "Mall ATM"], "priceLevels": [0], "interests": [] },
+    "attraction": { "count": 6, "indoor": false, "names": ["Temple of the Golden Spire", "City History Museum", "Riverside Art Gallery", "Old Clock Tower", "Contemporary Art Space", "Royal Craft Museum", "Lantern Viewpoint", "Teak Mansion Museum"], "priceLevels": [0, 1, 1, 2], "interests": ["culture", "history", "sightseeing", "photography"], "indoorSubtypes": ["museum", "gallery"] },
+    "transport": { "count": 3, "indoor": false, "names": ["Skytrain Station", "Metro Station", "Bus Stop", "River Pier"], "priceLevels": [0], "interests": [] },
+    "park": { "count": 3, "indoor": false, "names": ["Lotus Pond Park", "Banyan Tree Gardens", "Riverside Promenade Park", "Community Green Park"], "priceLevels": [0], "interests": ["nature", "relaxation", "fitness", "photography"] }
+  }
+}

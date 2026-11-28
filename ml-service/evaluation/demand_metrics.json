@@ -1,0 +1,219 @@
+{
+  "task": "Weekly arrivals forecasting",
+  "data_source": "D1 hotel-booking-demand (non-cancelled arrivals)",
+  "split": "last 16 weeks of each hotel series held out; one-step-ahead",
+  "weeks_per_series": {
+    "City Hotel": 112,
+    "Resort Hotel": 112
+  },
+  "models": {
+    "City Hotel": {
+      "mean": {
+        "mae": 103.365,
+        "mape_pct": 24.335
+      },
+      "seasonal_naive": {
+        "mae": 32.188,
+        "mape_pct": 7.636
+      },
+      "harmonic_regression": {
+        "mae": 52.699,
+        "mape_pct": 12.967
+      },
+      "gradient_boosting": {
+        "mae": 32.156,
+        "mape_pct": 7.474
+      }
+    },
+    "Resort Hotel": {
+      "mean": {
+        "mae": 17.66,
+        "mape_pct": 6.7
+      },
+      "seasonal_naive": {
+        "mae": 25.125,
+        "mape_pct": 10.055
+      },
+      "harmonic_regression": {
+        "mae": 19.754,
+        "mape_pct": 8.103
+      },
+      "gradient_boosting": {
+        "mae": 23.196,
+        "mape_pct": 9.16
+      }
+    }
+  },
+  "selected_model": "gradient_boosting",
+  "test_predictions": {
+    "City Hotel": [
+      {
+        "week_start": "2017-05-08",
+        "actual": 457,
+        "predicted": 377.3
+      },
+      {
+        "week_start": "2017-05-15",
+        "actual": 446,
+        "predicted": 392.5
+      },
+      {
+        "week_start": "2017-05-22",
+        "actual": 433,
+        "predicted": 380.9
+      },
+      {
+        "week_start": "2017-05-29",
+        "actual": 420,
+        "predicted": 396.1
+      },
+      {
+        "week_start": "2017-06-05",
+        "actual": 449,
+        "predicted": 397.1
+      },
+      {
+        "week_start": "2017-06-12",
+        "actual": 393,
+        "predicted": 383.4
+      },
+      {
+        "week_start": "2017-06-19",
+        "actual": 389,
+        "predicted": 395.7
+      },
+      {
+        "week_start": "2017-06-26",
+        "actual": 432,
+        "predicted": 417.8
+      },
+      {
+        "week_start": "2017-07-03",
+        "actual": 446,
+        "predicted": 394.3
+      },
+      {
+        "week_start": "2017-07-10",
+        "actual": 447,
+        "predicted": 376.7
+      },
+      {
+        "week_start": "2017-07-17",
+        "actual": 394,
+        "predicted": 386.2
+      },
+      {
+        "week_start": "2017-07-24",
+        "actual": 410,
+        "predicted": 412.1
+      },
+      {
+        "week_start": "2017-07-31",
+        "actual": 396,
+        "predicted": 418.0
+      },
+      {
+        "week_start": "2017-08-07",
+        "actual": 388,
+        "predicted": 420.0
+      },
+      {
+        "week_start": "2017-08-14",
+        "actual": 439,
+        "predicted": 434.7
+      },
+      {
+        "week_start": "2017-08-21",
+        "actual": 371,
+        "predicted": 403.7
+      }
+    ],
+    "Resort Hotel": [
+      {
+        "week_start": "2017-05-08",
+        "actual": 240,
+        "predicted": 246.1
+      },
+      {
+        "week_start": "2017-05-15",
+        "actual": 230,
+        "predicted": 244.9
+      },
+      {
+        "week_start": "2017-05-22",
+        "actual": 301,
+        "predicted": 213.5
+      },
+      {
+        "week_start": "2017-05-29",
+        "actual": 273,
+        "predicted": 252.0
+      },
+      {
+        "week_start": "2017-06-05",
+        "actual": 233,
+        "predicted": 244.4
+      },
+      {
+        "week_start": "2017-06-12",
+        "actual": 218,
+        "predicted": 228.6
+      },
+      {
+        "week_start": "2017-06-19",
+        "actual": 222,
+        "predicted": 208.6
+      },
+      {
+        "week_start": "2017-06-26",
+        "actual": 227,
+        "predicted": 199.8
+      },
+      {
+        "week_start": "2017-07-03",
+        "actual": 226,
+        "predicted": 205.6
+      },
+      {
+        "week_start": "2017-07-10",
+        "actual": 272,
+        "predicted": 223.0
+      },
+      {
+        "week_start": "2017-07-17",
+        "actual": 218,
+        "predicted": 247.0
+      },
+      {
+        "week_start": "2017-07-24",
+        "actual": 229,
+        "predicted": 220.4
+      },
+      {
+        "week_start": "2017-07-31",
+        "actual": 248,
+        "predicted": 242.3
+      },
+      {
+        "week_start": "2017-08-07",
+        "actual": 235,
+        "predicted": 245.6
+      },
+      {
+        "week_start": "2017-08-14",
+        "actual": 256,
+        "predicted": 212.7
+      },
+      {
+        "week_start": "2017-08-21",
+        "actual": 240,
+        "predicted": 252.6
+      }
+    ]
+  },
+  "model_version": "demand-20261124160834",
+  "paper_reference": {
+    "city_hotel_gradient_boosting_mape_pct": 6.4
+  },
+  "trained_at": "2026-11-24T16:08:34.236190+00:00"
+}

@@ -1,0 +1,27 @@
+{
+  "_note": "DEMO DATA. Inventory templates; expiryInDays is relative to the seed date so alerts are always demonstrable.",
+  "HOTEL": [
+    { "name": "Bath towels", "category": "Linen", "quantity": 180, "unit": "pcs", "reorderLevel": 120 },
+    { "name": "Hand towels", "category": "Linen", "quantity": 60, "unit": "pcs", "reorderLevel": 80 },
+    { "name": "Bed sheet sets", "category": "Linen", "quantity": 95, "unit": "sets", "reorderLevel": 60 },
+    { "name": "Shampoo bottles (refill)", "category": "Amenities", "quantity": 14, "unit": "litres", "reorderLevel": 20, "expiryInDays": 240 },
+    { "name": "Toilet paper", "category": "Amenities", "quantity": 420, "unit": "rolls", "reorderLevel": 200 },
+    { "name": "Cleaning solution", "category": "Housekeeping", "quantity": 35, "unit": "litres", "reorderLevel": 15, "expiryInDays": 9 },
+    { "name": "Disinfectant spray", "category": "Housekeeping", "quantity": 8, "unit": "cans", "reorderLevel": 10, "expiryInDays": 120 },
+    { "name": "LED light bulbs", "category": "Maintenance", "quantity": 48, "unit": "pcs", "reorderLevel": 20 },
+    { "name": "Minibar water bottles", "category": "Minibar", "quantity": 300, "unit": "bottles", "reorderLevel": 150, "expiryInDays": 180 },
+    { "name": "Minibar snacks", "category": "Minibar", "quantity": 40, "unit": "packs", "reorderLevel": 50, "expiryInDays": -3 }
+  ],
+  "RESTAURANT": [
+    { "name": "Jasmine rice", "category": "Dry goods", "quantity": 120, "unit": "kg", "reorderLevel": 50, "expiryInDays": 300 },
+    { "name": "Cooking oil", "category": "Dry goods", "quantity": 18, "unit": "litres", "reorderLevel": 20, "expiryInDays": 150 },
+    { "name": "Fresh milk", "category": "Dairy", "quantity": 25, "unit": "litres", "reorderLevel": 15, "expiryInDays": 3 },
+    { "name": "Eggs", "category": "Dairy", "quantity": 360, "unit": "pcs", "reorderLevel": 180, "expiryInDays": 12 },
+    { "name": "Chicken breast", "category": "Meat", "quantity": 22, "unit": "kg", "reorderLevel": 25, "expiryInDays": 2 },
+    { "name": "Fresh vegetables", "category": "Produce", "quantity": 40, "unit": "kg", "reorderLevel": 20, "expiryInDays": -1 },
+    { "name": "Coffee beans", "category": "Beverages", "quantity": 9, "unit": "kg", "reorderLevel": 5, "expiryInDays": 90 },
+    { "name": "Coconut milk", "category": "Dry goods", "quantity": 60, "unit": "cans", "reorderLevel": 30, "expiryInDays": 365 },
+    { "name": "Fish sauce", "category": "Condiments", "quantity": 6, "unit": "litres", "reorderLevel": 8, "expiryInDays": 400 },
+    { "name": "Tropical fruit", "category": "Produce", "quantity": 30, "unit": "kg", "reorderLevel": 15, "expiryInDays": 5 }
+  ]
+}

@@ -1,0 +1,63 @@
+# docker compose up --build
+# First run (in another terminal, once the stack is up):
+#   docker compose run --rm ml-service python -m datasets.download_datasets
+#   docker compose run --rm ml-service python -m training.train_all
+#   docker compose restart ml-service
+#   docker compose run --rm backend npm run db:seed
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+    ports:
+      - "5432:5432"
+
+  ml-service:
+    build: ./ml-service
+    volumes:
+      - ./ml-service/datasets:/app/datasets
+      - ./ml-service/saved_models:/app/saved_models
+      - ./ml-service/evaluation:/app/evaluation
+    ports:
+      - "8000:8000"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      ML_SERVICE_URL: http://ml-service:8000
+      FRONTEND_URL: http://localhost:8080,http://localhost:5173
+    depends_on:
+      db:
+        condition: service_healthy
+      ml-service:
+        condition: service_started
+    volumes:
+      - backend-storage:/app/backend/storage
+    ports:
+      - "4000:4000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:4000/api
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:
+  backend-storage:

@@ -1,0 +1,325 @@
+openapi: 3.0.3
+info:
+  title: Smart Hospitality Management System API
+  version: 1.0.0
+  description: |
+    REST API of the Node.js backend. All responses are JSON:
+    `{ "success": true, "data": ... }` or `{ "success": false, "message": "...", "errors": [{ field, message }] }`.
+    Protected endpoints need `Authorization: Bearer <JWT>` from `/auth/login`.
+servers:
+  - url: http://localhost:4000/api
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    Error:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        message: { type: string, example: Room is no longer available }
+        errors: { type: array, items: { type: object, properties: { field: { type: string }, message: { type: string } } } }
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [TRAVELLER, MANAGER, ADMIN] }
+        managerStatus: { type: string, nullable: true, enum: [PENDING, APPROVED, REJECTED] }
+    Preferences:
+      type: object
+      properties:
+        budgetMin: { type: number }
+        budgetMax: { type: number }
+        preferredArea: { type: string }
+        roomType: { type: string }
+        facilities: { type: array, items: { type: string } }
+        interests: { type: array, items: { type: string } }
+        aspectWeights: { type: object, additionalProperties: { type: number, minimum: 0, maximum: 5 }, example: { Cleanliness: 5, Location: 4 } }
+        travellers: { type: integer }
+        tripDuration: { type: integer }
+    Hotel:
+      type: object
+      required: [name, address, latitude, longitude, neighbourhood]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        address: { type: string }
+        city: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        neighbourhood: { type: string }
+        starRating: { type: integer, minimum: 1, maximum: 5 }
+        amenities: { type: array, items: { type: string } }
+        greenInformation: { type: object, example: { solar_power: true, low_flow_fixtures: true } }
+        panoramaUrl: { type: string }
+        checkInTime: { type: string, example: '14:00' }
+        checkOutTime: { type: string, example: '12:00' }
+        freeCancellationHours: { type: integer }
+    Room:
+      type: object
+      required: [hotelId, roomType, capacity, basePrice, totalUnits]
+      properties:
+        hotelId: { type: integer }
+        roomType: { type: string }
+        capacity: { type: integer }
+        basePrice: { type: number }
+        totalUnits: { type: integer }
+        amenities: { type: array, items: { type: string } }
+    Quote:
+      type: object
+      properties:
+        available: { type: boolean }
+        basePrice: { type: number }
+        averageMultiplier: { type: number }
+        averageNightlyPrice: { type: number }
+        totalPrice: { type: number }
+        nights:
+          type: array
+          items: { type: object, properties: { date: { type: string }, basePrice: { type: number }, multiplier: { type: number }, price: { type: number }, demand: { type: string, enum: [Low, Medium, High] }, roomsRemaining: { type: integer }, daysBeforeArrival: { type: integer } } }
+        quoteToken: { type: string, description: Signed, valid for QUOTE_TTL_MINUTES; required to book }
+    InventoryItem:
+      type: object
+      required: [hotelId, name, quantity, unit, reorderLevel]
+      properties:
+        hotelId: { type: integer }
+        name: { type: string }
+        category: { type: string }
+        quantity: { type: number }
+        unit: { type: string }
+        reorderLevel: { type: number }
+        expiryDate: { type: string, format: date, nullable: true }
+        alerts: { type: array, readOnly: true, items: { type: string, enum: [LOW_STOCK, EXPIRING_SOON, EXPIRED] } }
+  responses:
+    Error: { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    OK: { description: Success }
+security: []
+tags:
+  - { name: Auth }
+  - { name: Hotels (public) }
+  - { name: Traveller, description: Role TRAVELLER }
+  - { name: Manager, description: Role MANAGER with KYC status APPROVED (except KYC endpoints) }
+  - { name: Admin, description: Role ADMIN }
+paths:
+  /health:
+    get: { tags: [Auth], summary: "API and ML service health", responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a traveller or manager (managers start PENDING)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [name, email, password, role], properties: { name: { type: string }, email: { type: string }, password: { type: string, minLength: 8 }, role: { type: string, enum: [TRAVELLER, MANAGER] }, phone: { type: string } } } } } }
+      responses: { '201': { description: '{ token, user }' }, '400': { $ref: '#/components/responses/Error' }, '409': { $ref: '#/components/responses/Error' } }
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email, password], properties: { email: { type: string }, password: { type: string }, role: { type: string, enum: [TRAVELLER, MANAGER, ADMIN] } } } } } }
+      responses: { '200': { description: '{ token, user }' }, '401': { $ref: '#/components/responses/Error' } }
+  /auth/me:
+    get: { tags: [Auth], security: [{ bearer: [] }], summary: "Current user", responses: { '200': { description: User, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }, '401': { $ref: '#/components/responses/Error' } } }
+
+  /hotels:
+    get:
+      tags: [Hotels (public)]
+      summary: Search hotels (paginated)
+      parameters:
+        - { in: query, name: search, schema: { type: string } }
+        - { in: query, name: area, schema: { type: string } }
+        - { in: query, name: minPrice, schema: { type: number } }
+        - { in: query, name: maxPrice, schema: { type: number } }
+        - { in: query, name: minGreen, schema: { type: number } }
+        - { in: query, name: sort, schema: { type: string, enum: [rating, price_asc, price_desc, green] } }
+        - { in: query, name: page, schema: { type: integer } }
+        - { in: query, name: pageSize, schema: { type: integer, maximum: 50 } }
+      responses: { '200': { description: '{ items, total, page, pageSize }' } }
+  /hotels/{id}:
+    get: { tags: [Hotels (public)], summary: "Hotel details with rooms, aspect scores and green score", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OK' }, '404': { $ref: '#/components/responses/Error' } } }
+  /hotels/{id}/rooms:
+    get: { tags: [Hotels (public)], summary: "Rooms of a hotel", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /hotels/{id}/nearby:
+    get:
+      tags: [Hotels (public)]
+      summary: Nearby services (OSM or seeded demo POIs, cached)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+        - { in: query, name: category, schema: { type: string, enum: [all, restaurant, cafe, hospital, pharmacy, shopping, atm, attraction, transport, park] } }
+        - { in: query, name: radius, description: km (0.1-5), schema: { type: number } }
+      responses: { '200': { description: '{ hotel, radiusKm, items: [{ name, category, latitude, longitude, distanceKm, source }] }' } }
+  /hotels/{id}/reviews:
+    get: { tags: [Hotels (public)], summary: "Reviews with sentiment summary and flagged count", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }, { in: query, name: page, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OK' } } }
+    post:
+      tags: [Traveller]
+      security: [{ bearer: [] }]
+      summary: Submit a review (analysed by the ML service; may be flagged)
+      parameters: [{ in: path, name: id, required: true, schema: { type: integer } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [rating, text], properties: { rating: { type: integer, minimum: 1, maximum: 5 }, title: { type: string }, text: { type: string, minLength: 20 } } } } } }
+      responses: { '201': { $ref: '#/components/responses/OK' } }
+  /hotels/{id}/rooms/{roomId}/quote:
+    get:
+      tags: [Traveller]
+      security: [{ bearer: [] }]
+      summary: Dynamic price quote (Base x Q-learning multiplier per night)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+        - { in: path, name: roomId, required: true, schema: { type: integer } }
+        - { in: query, name: checkIn, required: true, schema: { type: string, format: date } }
+        - { in: query, name: checkOut, required: true, schema: { type: string, format: date } }
+        - { in: query, name: guests, schema: { type: integer } }
+      responses: { '200': { description: Quote, content: { application/json: { schema: { $ref: '#/components/schemas/Quote' } } } }, '400': { $ref: '#/components/responses/Error' }, '503': { description: ML service unavailable } }
+  /travellers/me/preferences:
+    get: { tags: [Traveller], security: [{ bearer: [] }], summary: "Get preferences", responses: { '200': { $ref: '#/components/responses/OK' } } }
+    put: { tags: [Traveller], security: [{ bearer: [] }], summary: "Save preferences", requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Preferences' } } } }, responses: { '200': { $ref: '#/components/responses/OK' }, '400': { $ref: '#/components/responses/Error' } } }
+  /travellers/me/dashboard:
+    get: { tags: [Traveller], security: [{ bearer: [] }], summary: "Dashboard data", responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /travellers/me/favourites:
+    get: { tags: [Traveller], security: [{ bearer: [] }], summary: "Favourite hotels", responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /travellers/me/favourites/{hotelId}:
+    post: { tags: [Traveller], security: [{ bearer: [] }], summary: "Add favourite", parameters: [{ in: path, name: hotelId, required: true, schema: { type: integer } }], responses: { '201': { $ref: '#/components/responses/OK' } } }
+    delete: { tags: [Traveller], security: [{ bearer: [] }], summary: "Remove favourite", parameters: [{ in: path, name: hotelId, required: true, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /recommendations:
+    get: { tags: [Traveller], security: [{ bearer: [] }], summary: "Hybrid recommendations with scores and reasons", parameters: [{ in: query, name: limit, schema: { type: integer } }], responses: { '200': { description: '{ items: [{ hotelId, hotelName, score, contentScore, collaborativeScore, aspectScore, reasons }], coldStart, weights }' }, '503': { description: ML service unavailable } } }
+  /trips/plan:
+    post:
+      tags: [Traveller]
+      security: [{ bearer: [] }]
+      summary: Day-by-day itinerary
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [startDate, days, budget], properties: { hotelId: { type: integer }, destination: { type: string }, startDate: { type: string, format: date }, days: { type: integer, maximum: 14 }, budget: { type: number }, travellers: { type: integer }, interests: { type: array, items: { type: string } } } } } } }
+      responses: { '200': { $ref: '#/components/responses/OK' }, '400': { $ref: '#/components/responses/Error' } }
+  /bookings:
+    get: { tags: [Traveller], security: [{ bearer: [] }], summary: "My bookings (paginated)", parameters: [{ in: query, name: status, schema: { type: string } }, { in: query, name: page, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OK' } } }
+    post:
+      tags: [Traveller]
+      security: [{ bearer: [] }]
+      summary: Confirm a booking from a quote (transaction with row locks; no double booking)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [quoteToken], properties: { quoteToken: { type: string } } } } } }
+      responses: { '201': { $ref: '#/components/responses/OK' }, '400': { description: Quote expired, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }, '409': { description: Room is no longer available / quote already used, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } } }
+  /bookings/{id}:
+    get: { tags: [Traveller], security: [{ bearer: [] }], summary: "One of my bookings", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OK' }, '404': { $ref: '#/components/responses/Error' } } }
+  /bookings/{id}/cancel:
+    post: { tags: [Traveller], security: [{ bearer: [] }], summary: "Cancel within the free-cancellation window (inventory restored)", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OK' }, '400': { $ref: '#/components/responses/Error' } } }
+  /reviews/analyze:
+    post:
+      tags: [Traveller]
+      security: [{ bearer: [] }]
+      summary: Analyse a review text (sentiment, aspects, rating-text inconsistency); nothing stored
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [text], properties: { text: { type: string }, rating: { type: integer } } } } } }
+      responses: { '200': { $ref: '#/components/responses/OK' } }
+  /chat:
+    post:
+      tags: [Traveller]
+      security: [{ bearer: [] }]
+      summary: Chatbot (keyword + TF-IDF intent matching, answers from the database)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [message], properties: { message: { type: string, maxLength: 500 }, hotelId: { type: integer } } } } } }
+      responses: { '200': { description: '{ reply, intent, confidence, hotel }' } }
+
+  /kyc:
+    post:
+      tags: [Manager]
+      security: [{ bearer: [] }]
+      summary: Submit KYC documents (PDF/JPG/PNG, max MAX_UPLOAD_MB each)
+      requestBody: { required: true, content: { multipart/form-data: { schema: { type: object, required: [fullName, phone, businessName, propertyAddress, idDocument, propertyDocument], properties: { fullName: { type: string }, phone: { type: string }, businessName: { type: string }, propertyAddress: { type: string }, idDocument: { type: string, format: binary }, propertyDocument: { type: string, format: binary } } } } } }
+      responses: { '201': { $ref: '#/components/responses/OK' }, '400': { $ref: '#/components/responses/Error' }, '409': { $ref: '#/components/responses/Error' } }
+  /kyc/{id}/documents/{which}:
+    get: { tags: [Admin], security: [{ bearer: [] }], summary: "Stream a private KYC document (admin or owning manager)", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }, { in: path, name: which, required: true, schema: { type: string, enum: [id, property] } }], responses: { '200': { description: File }, '403': { $ref: '#/components/responses/Error' } } }
+  /manager/kyc:
+    get: { tags: [Manager], security: [{ bearer: [] }], summary: "My KYC status and history (allowed before approval)", responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /manager/hotels:
+    get: { tags: [Manager], security: [{ bearer: [] }], summary: "My hotels", responses: { '200': { $ref: '#/components/responses/OK' }, '403': { description: Not approved } } }
+    post: { tags: [Manager], security: [{ bearer: [] }], summary: "Create hotel", requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Hotel' } } } }, responses: { '201': { $ref: '#/components/responses/OK' } } }
+  /manager/hotels/{id}:
+    get: { tags: [Manager], security: [{ bearer: [] }], summary: "Read hotel", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OK' } } }
+    put: { tags: [Manager], security: [{ bearer: [] }], summary: "Update hotel", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }], requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Hotel' } } } }, responses: { '200': { $ref: '#/components/responses/OK' } } }
+    delete: { tags: [Manager], security: [{ bearer: [] }], summary: "Delete hotel (409 if it has booking history)", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OK' }, '409': { $ref: '#/components/responses/Error' } } }
+  /manager/hotels/{id}/panorama:
+    post: { tags: [Manager], security: [{ bearer: [] }], summary: "Upload lobby panorama (multipart field \"panorama\")", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /manager/rooms:
+    get: { tags: [Manager], security: [{ bearer: [] }], summary: "My rooms", parameters: [{ in: query, name: hotelId, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OK' } } }
+    post: { tags: [Manager], security: [{ bearer: [] }], summary: "Create room (initialises a 365-day calendar)", requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Room' } } } }, responses: { '201': { $ref: '#/components/responses/OK' } } }
+  /manager/rooms/{id}:
+    put: { tags: [Manager], security: [{ bearer: [] }], summary: "Update room (unit changes applied to future nights)", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }], requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Room' } } } }, responses: { '200': { $ref: '#/components/responses/OK' }, '409': { $ref: '#/components/responses/Error' } } }
+    delete: { tags: [Manager], security: [{ bearer: [] }], summary: "Delete room (409 if booked before)", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /manager/rooms/{id}/calendar:
+    get: { tags: [Manager], security: [{ bearer: [] }], summary: "Nightly availability", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }, { in: query, name: from, schema: { type: string, format: date } }, { in: query, name: days, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OK' } } }
+    put: { tags: [Manager], security: [{ bearer: [] }], summary: "Set or clear a nightly base-price override", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }], requestBody: { content: { application/json: { schema: { type: object, properties: { from: { type: string }, to: { type: string }, price: { type: number, nullable: true } } } } } }, responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /manager/analytics/overview:
+    get: { tags: [Manager], security: [{ bearer: [] }], summary: "Dashboard KPIs and charts", parameters: [{ in: query, name: hotelId, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /manager/analytics/cancellation:
+    get: { tags: [Manager], security: [{ bearer: [] }], summary: "Cancellation rate, trends, channels, upcoming-booking risk, model metrics", responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /manager/analytics/cancellation/predict:
+    post: { tags: [Manager], security: [{ bearer: [] }], summary: "Predict cancellation probability for a booking (D1 schema)", requestBody: { content: { application/json: { schema: { type: object, example: { hotel: City Hotel, lead_time: 120, adr: 95, adults: 2, stays_in_weekend_nights: 1, stays_in_week_nights: 2, deposit_type: No Deposit } } } } }, responses: { '200': { description: '{ probability, risk }' } } }
+  /manager/analytics/adr:
+    get: { tags: [Manager], security: [{ bearer: [] }], summary: "Current, historical and predicted ADR", responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /manager/analytics/adr/predict:
+    post: { tags: [Manager], security: [{ bearer: [] }], summary: "Predict ADR (EUR) for a booking profile", requestBody: { content: { application/json: { schema: { type: object, example: { hotel: Resort Hotel, arrival_date_month: August, adults: 2 } } } } }, responses: { '200': { description: '{ adr, currency }' } } }
+  /manager/analytics/demand:
+    get: { tags: [Manager], security: [{ bearer: [] }], summary: "Weekly arrivals history and forecast", responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /manager/analytics/models:
+    get: { tags: [Manager], security: [{ bearer: [] }], summary: "Locally evaluated model metrics with paper references", responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /manager/growth:
+    get: { tags: [Manager], security: [{ bearer: [] }], summary: "Ranked neighbourhood growth forecasts", responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /manager/inventory:
+    get: { tags: [Manager], security: [{ bearer: [] }], summary: "Hotel inventory with alert summary", parameters: [{ in: query, name: search, schema: { type: string } }, { in: query, name: alert, schema: { type: string, enum: [LOW_STOCK, EXPIRING_SOON, EXPIRED] } }, { in: query, name: hotelId, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OK' } } }
+    post: { tags: [Manager], security: [{ bearer: [] }], summary: "Add item", requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/InventoryItem' } } } }, responses: { '201': { $ref: '#/components/responses/OK' } } }
+  /manager/inventory/{id}:
+    put: { tags: [Manager], security: [{ bearer: [] }], summary: "Edit item", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }], requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/InventoryItem' } } } }, responses: { '200': { $ref: '#/components/responses/OK' } } }
+    delete: { tags: [Manager], security: [{ bearer: [] }], summary: "Delete item", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /manager/inventory/{id}/quantity:
+    patch: { tags: [Manager], security: [{ bearer: [] }], summary: "Adjust quantity by delta", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }], requestBody: { content: { application/json: { schema: { type: object, properties: { delta: { type: number } } } } } }, responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /manager/restaurant-inventory:
+    get: { tags: [Manager], security: [{ bearer: [] }], summary: "Restaurant inventory (same contract as /manager/inventory, including /{id} and /{id}/quantity)", responses: { '200': { $ref: '#/components/responses/OK' } } }
+    post: { tags: [Manager], security: [{ bearer: [] }], summary: "Add restaurant item", requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/InventoryItem' } } } }, responses: { '201': { $ref: '#/components/responses/OK' } } }
+
+  /admin/stats:
+    get: { tags: [Admin], security: [{ bearer: [] }], summary: "KYC counts and flagged reviews", responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /admin/kyc:
+    get: { tags: [Admin], security: [{ bearer: [] }], summary: "KYC requests", parameters: [{ in: query, name: status, schema: { type: string, enum: [PENDING, APPROVED, REJECTED, ALL] } }], responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /admin/kyc/{id}:
+    patch:
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      summary: Approve or reject (reason required to reject)
+      parameters: [{ in: path, name: id, required: true, schema: { type: integer } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [status], properties: { status: { type: string, enum: [APPROVED, REJECTED] }, reason: { type: string } } } } } }
+      responses: { '200': { $ref: '#/components/responses/OK' }, '409': { $ref: '#/components/responses/Error' } }
+  /admin/reviews/flagged:
+    get: { tags: [Admin], security: [{ bearer: [] }], summary: "Reviews flagged for rating-text inconsistency", responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /admin/reviews/{id}:
+    patch: { tags: [Admin], security: [{ bearer: [] }], summary: "Moderate a review (APPROVED / HIDDEN / FLAGGED)", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }], requestBody: { content: { application/json: { schema: { type: object, properties: { moderationStatus: { type: string, enum: [APPROVED, HIDDEN, FLAGGED] } } } } } }, responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /manager/bookings:
+    get:
+      tags: [Manager]
+      security: [{ bearer: [] }]
+      summary: "Reservations at the manager's own hotels"
+      parameters:
+        - { in: query, name: status, schema: { type: string, enum: [CONFIRMED, CANCELLED, COMPLETED] } }
+        - { in: query, name: when, schema: { type: string, enum: [upcoming, in_house, past] } }
+        - { in: query, name: search, schema: { type: string } }
+        - { in: query, name: from, schema: { type: string, format: date } }
+        - { in: query, name: to, schema: { type: string, format: date } }
+        - { in: query, name: hotelId, schema: { type: integer } }
+        - { in: query, name: page, schema: { type: integer } }
+      responses: { '200': { $ref: '#/components/responses/OK' } }
+  /manager/bookings/{id}:
+    patch:
+      tags: [Manager]
+      security: [{ bearer: [] }]
+      summary: "Cancel (reason required, inventory released) or complete a booking"
+      parameters: [{ in: path, name: id, required: true, schema: { type: integer } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [action], properties: { action: { type: string, enum: [cancel, complete] }, reason: { type: string } } } } } }
+      responses: { '200': { $ref: '#/components/responses/OK' }, '400': { $ref: '#/components/responses/Error' }, '404': { $ref: '#/components/responses/Error' } }
+  /admin/analytics:
+    get: { tags: [Admin], security: [{ bearer: [] }], summary: "System-wide KPIs and trends", responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /admin/users:
+    get: { tags: [Admin], security: [{ bearer: [] }], summary: "All users", parameters: [{ in: query, name: role, schema: { type: string } }, { in: query, name: status, schema: { type: string, enum: [ACTIVE, SUSPENDED] } }, { in: query, name: search, schema: { type: string } }, { in: query, name: page, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /admin/users/{id}/status:
+    patch: { tags: [Admin], security: [{ bearer: [] }], summary: "Suspend or reactivate a user", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }], requestBody: { content: { application/json: { schema: { type: object, properties: { isActive: { type: boolean } } } } } }, responses: { '200': { $ref: '#/components/responses/OK' }, '400': { $ref: '#/components/responses/Error' } } }
+  /admin/managers:
+    get: { tags: [Admin], security: [{ bearer: [] }], summary: "Managers with KYC status and portfolio", parameters: [{ in: query, name: status, schema: { type: string } }, { in: query, name: search, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /admin/hotels:
+    get: { tags: [Admin], security: [{ bearer: [] }], summary: "All hotel listings", parameters: [{ in: query, name: search, schema: { type: string } }, { in: query, name: status, schema: { type: string, enum: [ACTIVE, HIDDEN] } }, { in: query, name: page, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /admin/hotels/{id}/status:
+    patch: { tags: [Admin], security: [{ bearer: [] }], summary: "Hide or restore a hotel listing", parameters: [{ in: path, name: id, required: true, schema: { type: integer } }], requestBody: { content: { application/json: { schema: { type: object, properties: { isActive: { type: boolean }, reason: { type: string } } } } } }, responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /admin/bookings:
+    get: { tags: [Admin], security: [{ bearer: [] }], summary: "Platform-wide booking monitoring (manager-booking filters plus includeDemo)", responses: { '200': { $ref: '#/components/responses/OK' } } }
+  /admin/activity:
+    get: { tags: [Admin], security: [{ bearer: [] }], summary: "Platform activity log", parameters: [{ in: query, name: action, schema: { type: string } }, { in: query, name: page, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OK' } } }

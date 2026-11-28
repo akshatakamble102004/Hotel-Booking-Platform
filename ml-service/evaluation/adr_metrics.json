@@ -1,0 +1,37 @@
+{
+  "task": "ADR regression (EUR)",
+  "data_source": "D1 hotel-booking-demand (non-cancelled, adr > 0)",
+  "split": "time-based: train arrivals < 2017-01-01, test >= 2017-01-01",
+  "train_rows": 40560,
+  "test_rows": 21186,
+  "currency": "EUR",
+  "models": {
+    "hotel_month_mean": {
+      "mae": 29.994,
+      "rmse": 42.991,
+      "r2": 0.353
+    },
+    "ridge": {
+      "mae": 25.41,
+      "rmse": 35.422,
+      "r2": 0.561
+    },
+    "random_forest": {
+      "mae": 21.616,
+      "rmse": 29.656,
+      "r2": 0.692
+    },
+    "xgboost": {
+      "mae": 21.941,
+      "rmse": 29.582,
+      "r2": 0.694
+    }
+  },
+  "selected_model": "random_forest",
+  "selection_metric": "mae",
+  "model_version": "adr-20261124161758",
+  "paper_reference": {
+    "random_forest_mae_eur": 21.13
+  },
+  "trained_at": "2026-11-24T16:18:02.640345+00:00"
+}

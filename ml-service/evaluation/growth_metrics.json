@@ -1,0 +1,23 @@
+{
+  "task": "Neighbourhood growth (next-quarter review activity)",
+  "data_source": "inside-airbnb-bangkok",
+  "data_source_note": "Inside Airbnb listings are a PROXY for hotel demand (private accommodation, not hotels).",
+  "split": "train quarters < 2026Q1, test = 2026Q1 -> 2026Q2",
+  "train_rows": 1764,
+  "test_rows": 49,
+  "models": {
+    "gradient_boosting": {
+      "mae_log_growth": 0.3209,
+      "mae_reviews": 129.643,
+      "direction_accuracy": 0.9184
+    },
+    "no_change_baseline": {
+      "mae_log_growth": 0.4203,
+      "mae_reviews": 318.1429
+    }
+  },
+  "forecast_period": "2026Q3",
+  "average_price_currency": "THB",
+  "model_version": "growth-20261124160812",
+  "trained_at": "2026-11-24T16:08:12.324767+00:00"
+}
