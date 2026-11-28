@@ -46,8 +46,8 @@ export default function Booking() {
     setConflict(null);
     try {
       const booking = await bookingApi.create(quote.quoteToken);
-      toast.success(`Booking #${booking.id} confirmed!`);
-      navigate('/traveller/bookings', { replace: true, state: { highlight: booking.id } });
+      // Booking is saved; the confirmation page reports whether the email was sent.
+      navigate(`/traveller/bookings/${booking.id}/confirmed`, { replace: true, state: { emailSent: booking.confirmationEmailSent } });
     } catch (err) {
       setConflict(errorMessage(err));
     } finally {

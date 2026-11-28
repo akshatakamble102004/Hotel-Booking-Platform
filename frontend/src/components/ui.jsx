@@ -73,7 +73,7 @@ export function ScoreBar({ value, max = 5, tone }) {
 
 export function Stars({ value }) {
   if (value == null) return <span className="muted">No ratings</span>;
-  return <span title={`${value} / 5`}>{'★'.repeat(Math.round(value))}<span style={{ color: '#d6cfc2' }}>{'★'.repeat(5 - Math.round(value))}</span> <span className="mono">{Number(value).toFixed(1)}</span></span>;
+  return <span title={`${value} / 5`}>{'★'.repeat(Math.round(value))}<span style={{ color: '#e2e8f0' }}>{'★'.repeat(5 - Math.round(value))}</span> <span className="mono">{Number(value).toFixed(1)}</span></span>;
 }
 
 export function SentimentBadge({ sentiment }) {

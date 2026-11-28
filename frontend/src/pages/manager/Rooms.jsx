@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import useApi from '../../hooks/useApi';
 import { errorMessage, managerApi } from '../../services/api';
-import { ROOM_TYPES, date, isoDay, money } from '../../utils/format';
+import { roomTypeOptions, date, isoDay, money } from '../../utils/format';
 import Modal, { ConfirmDialog } from '../../components/Modal';
 import Spinner from '../../components/Spinner';
 import { EmptyState, ErrorState } from '../../components/States';
@@ -11,7 +11,7 @@ import { Field, PageHeader } from '../../components/ui';
 import { HotelFilter } from './Dashboard';
 
 function RoomForm({ initial, hotels, onClose, onSaved }) {
-  const [form, setForm] = useState({ hotelId: initial.hotelId || (hotels[0] && hotels[0].id) || '', roomType: 'Standard', description: '', capacity: 2, basePrice: 3000, totalUnits: 5, amenities: [], ...initial });
+  const [form, setForm] = useState({ hotelId: initial.hotelId || (hotels[0] && hotels[0].id) || '', roomType: 'Standard Room', description: '', capacity: 2, basePrice: 3000, totalUnits: 5, amenities: [], ...initial });
   const [amenityText, setAmenityText] = useState((initial.amenities || []).join(', '));
   const [panorama, setPanorama] = useState(null);
   const [errors, setErrors] = useState({});
@@ -54,7 +54,7 @@ function RoomForm({ initial, hotels, onClose, onSaved }) {
           <select value={form.hotelId} onChange={set('hotelId')} disabled={Boolean(initial.id)}>{hotels.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select>
         </Field>
         <Field label="Room type" error={errors.roomType}>
-          <input list="room-types" value={form.roomType} onChange={set('roomType')} /><datalist id="room-types">{ROOM_TYPES.map((r) => <option key={r} value={r} />)}</datalist>
+          <select value={form.roomType} onChange={set('roomType')}>{roomTypeOptions(form.roomType).map((r) => <option key={r} value={r}>{r}</option>)}</select>
         </Field>
         <Field label="Capacity (guests)" error={errors.capacity}><input type="number" min="1" max="20" value={form.capacity} onChange={set('capacity')} /></Field>
         <Field label="Total units" error={errors.totalUnits} help="Changes apply to every future night"><input type="number" min="1" max="1000" value={form.totalUnits} onChange={set('totalUnits')} /></Field>

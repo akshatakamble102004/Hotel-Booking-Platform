@@ -42,8 +42,25 @@ const data = (p) => p.then((r) => r.data.data);
 
 export const authApi = {
   login: (body) => data(http.post('/auth/login', body)),
-  register: (body) => data(http.post('/auth/register', body)),
   me: () => data(http.get('/auth/me')),
+  // Email-first registration: start -> verify -> complete (multipart: details + optional photo)
+  registerStart: (email) => data(http.post('/auth/register/start', { email })),
+  registerResend: (email) => data(http.post('/auth/register/resend', { email })),
+  registerVerify: (email, otp) => data(http.post('/auth/register/verify', { email, otp })),
+  registerComplete: (formData) => data(http.post('/auth/register/complete', formData)),
+};
+
+/** The signed-in user's own personal information (no user ids: always "me"). */
+export const profileApi = {
+  get: () => data(http.get('/me/profile')),
+  update: (body) => data(http.patch('/me/profile', body)),
+  uploadAvatar: (file) => { const fd = new FormData(); fd.append('avatar', file); return data(http.post('/me/avatar', fd)); },
+  removeAvatar: () => data(http.delete('/me/avatar')),
+  changePassword: (currentPassword, newPassword) => data(http.put('/me/password', { currentPassword, newPassword })),
+  startEmailChange: (newEmail, currentPassword) => data(http.post('/me/email-change', { newEmail, currentPassword })),
+  resendEmailChange: () => data(http.post('/me/email-change/resend')),
+  verifyEmailChange: (otp) => data(http.post('/me/email-change/verify', { otp })),
+  cancelEmailChange: () => data(http.delete('/me/email-change')),
 };
 
 export const hotelApi = {
@@ -109,6 +126,7 @@ export const managerApi = {
 };
 
 export const adminApi = {
+  emailStatus: () => data(http.get('/admin/email-status')),
   kyc: (status) => data(http.get('/admin/kyc', { params: { status } })),
   review: (id, body) => data(http.patch(`/admin/kyc/${id}`, body)),
   flaggedReviews: () => data(http.get('/admin/reviews/flagged')),

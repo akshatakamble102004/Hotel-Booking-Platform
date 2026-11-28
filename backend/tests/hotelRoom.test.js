@@ -56,8 +56,8 @@ describe('room CRUD and calendar', () => {
     const m = await createUser('MANAGER');
     const other = await createUser('MANAGER');
     const { hotel, room } = await createHotelWithRoom(m);
-    expect((await api().post('/api/manager/rooms').set(m.auth).send({ hotelId: hotel.id, roomType: 'Bad', capacity: 0, basePrice: -5, totalUnits: 1 })).status).toBe(400);
-    expect((await api().post('/api/manager/rooms').set(other.auth).send({ hotelId: hotel.id, roomType: 'Steal', capacity: 2, basePrice: 10, totalUnits: 1 })).status).toBe(404);
+    expect((await api().post('/api/manager/rooms').set(m.auth).send({ hotelId: hotel.id, roomType: 'Standard Room', capacity: 0, basePrice: -5, totalUnits: 1 })).status).toBe(400);
+    expect((await api().post('/api/manager/rooms').set(other.auth).send({ hotelId: hotel.id, roomType: 'Standard Room', capacity: 2, basePrice: 10, totalUnits: 1 })).status).toBe(404);
     expect((await api().put(`/api/manager/rooms/${room.id}`).set(other.auth).send({ basePrice: 1 })).status).toBe(404);
     expect((await api().delete(`/api/manager/rooms/${room.id}`).set(m.auth)).status).toBe(200);
   });

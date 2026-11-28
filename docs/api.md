@@ -13,8 +13,11 @@ Base URL `http://localhost:4000/api`. Full machine-readable spec: [`openapi.yaml
 ## Auth
 | Method | Path | Role | Body / notes |
 |---|---|---|---|
-| POST | `/auth/register` | public | `{name, email, password, role: TRAVELLER\|MANAGER, phone?}` — managers start `PENDING`; rate-limited |
-| POST | `/auth/login` | public | `{email, password, role?: TRAVELLER\|MANAGER\|ADMIN}` → `{token, user}`. `role` is the portal chosen on the login page; a mismatch returns 403 naming the correct portal (checked only after the password). Suspended accounts get 403. Rate-limited |
+| POST | `/auth/register/start` | public | `{email}` → 201 `{email, expiresInSeconds, resendInSeconds}`. Emails a 6-digit code (Gmail SMTP). No account is created. Registered email → 409; email not configured → 503 `EMAIL_NOT_CONFIGURED`; rate-limited |
+| POST | `/auth/register/resend` | public | `{email}` — new code replacing the old one; 60 s cooldown and hourly cap → 429 `{retryAfterSeconds}` |
+| POST | `/auth/register/verify` | public | `{email, otp}` → `{email, registrationToken}` (valid 30 min). Wrong code → 400 with attempts left; expired → 400; 5 wrong codes → 429 |
+| POST | `/auth/register/complete` | public | multipart: `registrationToken, role: TRAVELLER\|MANAGER, name, displayName?, phone (required for MANAGER), password, confirmPassword?, photo?` (JPG/PNG/WebP ≤ 2 MB). Creates the verified account; the token works once. Managers start `PENDING` (KYC still required) |
+| POST | `/auth/login` | public | `{email, password, role?: TRAVELLER\|MANAGER\|ADMIN}` → `{token, user}`. `role` is the portal chosen on the login page; a mismatch returns 403 naming the correct portal (checked only after the password). Suspended accounts get 403. Unverified email (accounts from before email-first registration) → 403 `{code: "EMAIL_NOT_VERIFIED"}`; register again to verify. Response `user` includes `displayName` and `avatarUrl`. Rate-limited |
 | GET | `/auth/me` | any | current user |
 
 ## Hotels (public read)
@@ -92,3 +95,18 @@ Example quote response (trimmed):
 | PATCH | `/admin/reviews/:id` | `{moderationStatus: APPROVED\|HIDDEN\|FLAGGED}` |
 
 `GET /api/health` reports API, ML service and external-API status.
+
+
+## Personal information (`/me`, traveller or manager, own account only)
+
+| Method | Path | Body / notes |
+|---|---|---|
+| GET | `/me/profile` | name, displayName, email, emailVerified, pendingEmail, phone, dateOfBirth, nationality, gender, address{line1,line2,city,state,postalCode,country}, avatarUrl |
+| PATCH | `/me/profile` | any of `name, displayName, phone ("+91 9876543210"), dateOfBirth (YYYY-MM-DD, age 13-120), nationality (ISO-2), gender (MALE\|FEMALE\|NON_BINARY\|PREFER_NOT_TO_SAY\|OTHER), address`. `''`/`null` clears optional fields. India: valid state/UT and 6-digit PIN. Email cannot be changed here. Managers cannot remove their phone |
+| POST / DELETE | `/me/avatar` | multipart `avatar` (JPG/PNG/WebP ≤ 2 MB, content checked) / remove |
+| PUT | `/me/password` | `{currentPassword, newPassword}` |
+| POST | `/me/email-change` | `{newEmail, currentPassword}` — emails a code to the NEW address; the account email is unchanged until verified |
+| POST | `/me/email-change/resend` | new code to the pending address (cooldown) |
+| POST | `/me/email-change/verify` | `{otp}` — switches the account email; a notice is sent to the old address |
+| DELETE | `/me/email-change` | cancel a pending change |
+| GET | `/admin/email-status` | admin only: whether the SMTP login works (no credentials returned) |

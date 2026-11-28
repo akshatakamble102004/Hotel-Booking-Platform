@@ -172,59 +172,16 @@ function DemandTab({ hotelId }) {
   );
 }
 
-function ModelsTab() {
-  const state = useApi(() => managerApi.models(), []);
-  if (state.loading && !state.data) return <Spinner />;
-  if (state.error) return <MlUnavailable message={state.error} />;
-  const m = state.data;
-  return (
-    <div className="stack">
-      <div className="notice">These are the <b>actual metrics from local training</b>. Paper values are shown only as reference benchmarks.</div>
-      {m.cancellation && (
-        <div className="card"><h3>Cancellation · {m.cancellation.data_source}</h3><small>{m.cancellation.split} · test rows {m.cancellation.test_rows}</small>
-          <MetricsTable models={m.cancellation.models} selected={m.cancellation.selected_model} columns={[['accuracy', 'Accuracy'], ['precision', 'Precision'], ['recall', 'Recall'], ['f1', 'F1'], ['roc_auc', 'ROC-AUC']]} />
-          <small>Paper reference: RF ROC-AUC ≈ {m.cancellation.paper_reference.random_forest_roc_auc}, XGBoost F1 ≈ {m.cancellation.paper_reference.xgboost_f1}</small></div>
-      )}
-      {m.adr && (
-        <div className="card"><h3>ADR (EUR) · {m.adr.data_source}</h3>
-          <MetricsTable models={m.adr.models} selected={m.adr.selected_model} columns={[['mae', 'MAE'], ['rmse', 'RMSE'], ['r2', 'R²']]} />
-          <small>Paper reference: RF MAE ≈ €{m.adr.paper_reference.random_forest_mae_eur}</small></div>
-      )}
-      {m.demand && Object.entries(m.demand.models).map(([hotel, models]) => (
-        <div key={hotel} className="card"><h3>Weekly demand · {hotel}</h3><small>{m.demand.split}</small>
-          <MetricsTable models={models} selected="gradient_boosting" columns={[['mae', 'MAE'], ['mape_pct', 'MAPE %']]} />
-          {hotel === 'City Hotel' && <small>Paper reference: Gradient Boosting MAPE ≈ {m.demand.paper_reference.city_hotel_gradient_boosting_mape_pct}%</small>}</div>
-      ))}
-      {m.reviews && (
-        <div className="card"><h3>Review sentiment · {m.reviews.data_source}</h3>
-          {m.reviews.data_source_note && <div className="notice warn">{m.reviews.data_source_note}</div>}
-          <MetricsTable models={m.reviews.models} selected={m.reviews.selected_model} columns={[['macro_f1', 'Macro-F1'], ['accuracy', 'Accuracy'], ['macro_auc_ovr', 'AUC (OvR)'], ['inconsistency_auc', 'Inconsistency AUC']]} />
-          <small>Paper reference: macro-F1 ≈ {m.reviews.paper_reference.macro_f1}, inconsistency AUC ≈ {m.reviews.paper_reference.inconsistency_auc}</small></div>
-      )}
-      {m.pricing && (
-        <div className="card"><h3>Q-learning dynamic pricing</h3>
-          <p>Simulated revenue vs fixed 1.0x pricing: <b>{m.pricing.evaluation.revenue_uplift_vs_fixed_pct > 0 ? '+' : ''}{m.pricing.evaluation.revenue_uplift_vs_fixed_pct}%</b> (by demand: {Object.entries(m.pricing.evaluation.uplift_by_demand_pct).map(([k, v]) => `${k} ${v}%`).join(', ')}).</p>
-          <small>Simulator calibrated on D1; elasticities are assumptions ({JSON.stringify(m.pricing.assumptions.elasticity)}). Paper reference: ≈ +{m.pricing.paper_reference.revenue_uplift_vs_fixed_pct}%.</small></div>
-      )}
-      {m.growth && (
-        <div className="card"><h3>Neighbourhood growth · {m.growth.data_source}</h3><small>{m.growth.split}</small>
-          <MetricsTable models={m.growth.models} selected="gradient_boosting" columns={[['mae_log_growth', 'MAE (log growth)'], ['mae_reviews', 'MAE (reviews)'], ['direction_accuracy', 'Direction acc.']]} /></div>
-      )}
-    </div>
-  );
-}
-
 export default function Analytics() {
   const [tab, setTab] = useState('cancellation');
   const [hotelId, setHotelId] = useState('');
   return (
     <div className="stack">
-      <PageHeader title="Analytics" subtitle="Platform booking data + ML models trained offline on the research datasets." actions={tab !== 'models' && <HotelFilter value={hotelId} onChange={setHotelId} />} />
-      <Tabs active={tab} onChange={setTab} tabs={[{ id: 'cancellation', label: '❌ Cancellation' }, { id: 'adr', label: '💶 ADR' }, { id: 'demand', label: '📅 Demand forecast' }, { id: 'models', label: '🧪 Model evaluation' }]} />
+      <PageHeader title="Analytics" subtitle="Platform booking data + ML models trained offline on the research datasets." actions={<HotelFilter value={hotelId} onChange={setHotelId} />} />
+      <Tabs active={tab} onChange={setTab} tabs={[{ id: 'cancellation', label: '❌ Cancellation' }, { id: 'adr', label: '💶 ADR' }, { id: 'demand', label: '📅 Demand forecast' }]} />
       {tab === 'cancellation' && <CancellationTab hotelId={hotelId} />}
       {tab === 'adr' && <AdrTab hotelId={hotelId} />}
       {tab === 'demand' && <DemandTab hotelId={hotelId} />}
-      {tab === 'models' && <ModelsTab />}
     </div>
   );
 }

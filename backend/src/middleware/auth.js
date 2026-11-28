@@ -22,6 +22,7 @@ const authenticate = asyncHandler(async (req, res, next) => {
   const user = await User.findByPk(payload.sub);
   if (!user) throw AppError.unauthorized('Account no longer exists');
   if (!user.isActive) throw AppError.unauthorized('This account has been suspended. Please contact the administrator.');
+  if (!user.emailVerified) throw AppError.unauthorized('Please verify your email address before continuing.');
   req.user = user;
   next();
 });

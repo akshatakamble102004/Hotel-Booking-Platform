@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import ChatWidget from '../components/ChatWidget';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import ProfileMenu from '../components/ProfileMenu';
 
 const LINKS = [
   ['/traveller/dashboard', 'Home'],
@@ -14,11 +13,7 @@ const LINKS = [
 ];
 
 export default function TravellerLayout() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
   const [open, setOpen] = useState(false);
-  const hotelMatch = location.pathname.match(/^\/traveller\/hotels\/(\d+)/);
 
   return (
     <>
@@ -29,16 +24,13 @@ export default function TravellerLayout() {
           <nav className={`nav-links ${open ? 'open' : ''}`} onClick={() => setOpen(false)}>
             {LINKS.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
           </nav>
-          <div className="row" style={{ gap: '0.5rem' }}>
-            <small>Hi, {user.name.split(' ')[0]}</small>
-            <button type="button" className="btn secondary sm" onClick={() => { logout(); navigate('/login'); }}>Log out</button>
-          </div>
+          <ProfileMenu base="/traveller" />
         </div>
       </header>
       <main className="container">
         <Outlet />
       </main>
-      {location.pathname !== '/traveller/chat' && <ChatWidget hotelId={hotelMatch ? Number(hotelMatch[1]) : null} />}
+      {/* The assistant is available from the "Assistant" page (/traveller/chat); no floating chat button is shown. */}
     </>
   );
 }

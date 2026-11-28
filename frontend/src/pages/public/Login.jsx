@@ -18,9 +18,11 @@ export default function Login() {
   const [params] = useSearchParams();
   const initialRole = PORTALS.some((p) => p.role === params.get('as')) ? params.get('as') : 'TRAVELLER';
   const [role, setRole] = useState(initialRole);
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [form, setForm] = useState({ email: (location.state && location.state.email) || '', password: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  // Set when the account's email was never verified (accounts from before email-first registration).
+  const [unverified, setUnverified] = useState(false);
 
   if (user) return <Navigate to={homePathFor(user)} replace />;
   const portal = PORTALS.find((p) => p.role === role);
@@ -35,6 +37,8 @@ export default function Login() {
       const from = location.state && location.state.from;
       navigate(from && from.startsWith(`/${u.role.toLowerCase()}`) ? from : homePathFor(u), { replace: true });
     } catch (err) {
+      const body = err && err.response && err.response.data;
+      setUnverified(Boolean(body && body.code === 'EMAIL_NOT_VERIFIED'));
       setError(errorMessage(err));
     } finally {
       setBusy(false);
@@ -56,7 +60,12 @@ export default function Login() {
           ))}
         </div>
         <small>{portal.hint}</small>
-        {error && <div className="notice danger" role="alert">{error}</div>}
+        {error && (
+          <div className="notice danger" role="alert">
+            {error}
+            {unverified && <> <Link to="/register">Verify your email and register →</Link></>}
+          </div>
+        )}
         <Field label="Email">
           <input type="email" autoComplete="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
         </Field>

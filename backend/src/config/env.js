@@ -54,7 +54,26 @@ const env = {
   weatherUrl: process.env.WEATHER_API_URL || 'https://api.open-meteo.com/v1/forecast',
   holidayUrl: process.env.HOLIDAY_API_URL || 'https://date.nager.at/api/v3/PublicHolidays',
   holidayCountry: process.env.HOLIDAY_COUNTRY_CODE || 'TH',
-  migrationsDir: path.resolve(backendRoot, '../database/migrations'),
+  // Email (Gmail SMTP via Nodemailer) — used to send registration OTP codes.
+  smtp: {
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    // Gmail: 587 + STARTTLS (SMTP_SECURE=false) or 465 + implicit TLS (SMTP_SECURE=true).
+    port: int('SMTP_PORT', 587),
+    secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : int('SMTP_PORT', 587) === 465,
+    user: (process.env.SMTP_USER || '').trim(),
+    // Gmail App Passwords are shown with spaces ("abcd efgh ijkl mnop"); spaces are not part of the password.
+    pass: (process.env.SMTP_PASS || '').replace(/\s+/g, ''),
+  },
+  // Sender address; EMAIL_FROM and MAIL_FROM are both accepted. Defaults to SMTP_USER.
+  mailFrom: (process.env.EMAIL_FROM || process.env.MAIL_FROM || '').trim()
+    || (process.env.SMTP_USER ? `StayWise <${process.env.SMTP_USER.trim()}>` : ''),
+  // OTP codes are stored as HMAC-SHA256(OTP_SECRET, code). Falls back to JWT_SECRET only if not set.
+  otpSecret: process.env.OTP_SECRET || required('JWT_SECRET'),
+  otpTtlMinutes: int('OTP_TTL_MINUTES', 5),
+  otpMaxAttempts: int('OTP_MAX_ATTEMPTS', 5),
+  otpResendCooldownSeconds: int('OTP_RESEND_COOLDOWN_SECONDS', 60),
+  otpMaxSendsPerHour: int('OTP_MAX_SENDS_PER_HOUR', 5),
+  migrationsDir:path.resolve(backendRoot, '../database/migrations'),
   seedDir: path.resolve(backendRoot, '../database/seed'),
 };
 

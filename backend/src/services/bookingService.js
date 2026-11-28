@@ -5,6 +5,7 @@ const { nightsBetween, today } = require('../utils/dates');
 const pricingService = require('./pricingService');
 const calendarService = require('./calendarService');
 const activity = require('./activityService');
+const bookingNotifications = require('./bookingNotifications');
 
 /**
  * Confirms a booking from a signed quote. Double-booking is prevented in the database:
@@ -69,11 +70,14 @@ async function createBooking(user, { quoteToken, channel = 'Direct' }) {
     },
   );
   activity.log(user.id, 'BOOKING_CREATED', 'booking', booking.id, { roomId: q.roomId, total: q.total });
-  return getBookingForUser(user, booking.id);
+  // The booking is already committed. Email is sent afterwards; if it fails the booking still stands.
+  const result = await getBookingForUser(user, booking.id);
+  result.confirmationEmailSent = await bookingNotifications.sendBookingConfirmation({ user, booking: result });
+  return result;
 }
 
 const bookingInclude = [
-  { model: Room, as: 'room', attributes: ['id', 'roomType', 'capacity', 'hotelId'], include: [{ model: Hotel, as: 'hotel', attributes: ['id', 'name', 'neighbourhood', 'city', 'imageUrl', 'checkInTime', 'checkOutTime', 'freeCancellationHours'] }] },
+  { model: Room, as: 'room', attributes: ['id', 'roomType', 'capacity', 'hotelId'], include: [{ model: Hotel, as: 'hotel', attributes: ['id', 'name', 'address', 'neighbourhood', 'city', 'imageUrl', 'checkInTime', 'checkOutTime', 'freeCancellationHours'] }] },
   { model: BookingNight, as: 'nights', attributes: ['date', 'price', 'multiplier'] },
 ];
 

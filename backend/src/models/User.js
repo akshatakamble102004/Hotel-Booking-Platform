@@ -10,6 +10,8 @@ const User = sequelize.define('users', {
   phone: { type: DataTypes.STRING(30) },
   isDemo: { type: DataTypes.BOOLEAN, defaultValue: false },
   isActive: { type: DataTypes.BOOLEAN, defaultValue: true },
+  emailVerified: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+  emailVerifiedAt: { type: DataTypes.DATE },
 }, {
   timestamps: true,
   defaultScope: { attributes: { exclude: ['passwordHash'] } },
@@ -17,8 +19,8 @@ const User = sequelize.define('users', {
 });
 
 User.prototype.toSafeJSON = function toSafeJSON() {
-  const { id, name, email, role, managerStatus, phone, isActive, createdAt } = this.get();
-  return { id, name, email, role, managerStatus, phone, isActive, createdAt };
+  const { id, name, email, role, managerStatus, phone, isActive, emailVerified, createdAt } = this.get();
+  return { id, name, email, role, managerStatus, phone, isActive, emailVerified, createdAt };
 };
 
 module.exports = User;

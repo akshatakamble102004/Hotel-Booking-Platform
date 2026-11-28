@@ -40,7 +40,14 @@ function verifySignatures(req, res, next) {
     const fd = fs.openSync(file.path, 'r');
     fs.readSync(fd, head, 0, 8, 0);
     fs.closeSync(fd);
-    const ok = (SIGNATURES[file.mimetype] || []).some((sig) => head.subarray(0, sig.length).equals(sig));
+    let ok = (SIGNATURES[file.mimetype] || []).some((sig) => head.subarray(0, sig.length).equals(sig));
+    if (ok && file.mimetype === 'image/webp') {
+      const tag = Buffer.alloc(4);
+      const fd2 = fs.openSync(file.path, 'r');
+      fs.readSync(fd2, tag, 0, 4, 8);
+      fs.closeSync(fd2);
+      ok = tag.toString('latin1') === 'WEBP';
+    }
     if (!ok) {
       files.forEach((f) => fs.rm(f.path, { force: true }, () => {}));
       return next(AppError.badRequest(`File content of ${file.fieldname} does not match its type`));
@@ -68,4 +75,23 @@ const panoramaUpload = [
   verifySignatures,
 ];
 
-module.exports = { kycUpload, panoramaUpload, panoramaDir };
+// Profile photos: JPG/PNG/WebP, max 2 MB, random file names, content checked against the type.
+const avatarDir = path.join(env.publicUploadDir, 'avatars');
+const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
+function avatarUpload(field) {
+  return [
+    multer({
+      storage: storageFor(avatarDir, IMAGE_TYPES),
+      // Reject unsupported types without aborting the upload stream, then answer with a clean 400.
+      fileFilter: (req, file, cb) => {
+        if (!IMAGE_TYPES[file.mimetype]) { req.fileTypeError = true; return cb(null, false); }
+        return cb(null, true);
+      },
+      limits: { fileSize: AVATAR_MAX_BYTES, files: 1 },
+    }).single(field),
+    (req, res, next) => (req.fileTypeError ? next(AppError.badRequest('Profile photo must be a JPG, PNG or WebP image')) : next()),
+    verifySignatures,
+  ];
+}
+
+module.exports = { kycUpload, panoramaUpload, panoramaDir, avatarUpload, avatarDir, AVATAR_MAX_BYTES };

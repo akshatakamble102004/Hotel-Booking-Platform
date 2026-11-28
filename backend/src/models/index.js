@@ -16,6 +16,8 @@ const GrowthForecast = require('./GrowthForecast');
 const Favourite = require('./Favourite');
 const ModelPrediction = require('./ModelPrediction');
 const ActivityLog = require('./ActivityLog');
+const EmailVerification = require('./EmailVerification');
+const UserProfile = require('./UserProfile');
 
 User.hasOne(TravellerPreference, { foreignKey: 'userId', as: 'preferences' });
 TravellerPreference.belongsTo(User, { foreignKey: 'userId' });
@@ -57,6 +59,11 @@ Booking.belongsTo(User, { foreignKey: 'cancelledBy', as: 'canceller' });
 User.hasMany(Favourite, { foreignKey: 'userId', as: 'favourites' });
 Favourite.belongsTo(Hotel, { foreignKey: 'hotelId', as: 'hotel' });
 
+User.hasMany(EmailVerification, { foreignKey: 'userId', as: 'emailVerifications' });
+EmailVerification.belongsTo(User, { foreignKey: 'userId' });
+User.hasOne(UserProfile, { foreignKey: 'userId', as: 'profile' });
+UserProfile.belongsTo(User, { foreignKey: 'userId' });
+
 module.exports = {
   sequelize,
   User,
@@ -76,4 +83,6 @@ module.exports = {
   Favourite,
   ModelPrediction,
   ActivityLog,
+  EmailVerification,
+  UserProfile,
 };

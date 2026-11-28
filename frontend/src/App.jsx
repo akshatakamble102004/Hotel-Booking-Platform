@@ -18,6 +18,7 @@ const Hotels = lazy(() => import('./pages/traveller/Hotels'));
 const HotelDetails = lazy(() => import('./pages/traveller/HotelDetails'));
 const Booking = lazy(() => import('./pages/traveller/Booking'));
 const Bookings = lazy(() => import('./pages/traveller/Bookings'));
+const BookingConfirmed = lazy(() => import('./pages/traveller/BookingConfirmed'));
 const Chat = lazy(() => import('./pages/traveller/Chat'));
 const ManagerDashboard = lazy(() => import('./pages/manager/Dashboard'));
 const ManagerHotels = lazy(() => import('./pages/manager/Hotels'));
@@ -33,6 +34,9 @@ const AdminBookings = lazy(() => import('./pages/admin/Bookings'));
 const AdminActivity = lazy(() => import('./pages/admin/Activity'));
 const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'));
 const AdminKyc = lazy(() => import('./pages/admin/Kyc'));
+const PersonalInfo = lazy(() => import('./pages/account/PersonalInfo'));
+const ChangePassword = lazy(() => import('./pages/account/ChangePassword'));
+const ManagerProfile = lazy(() => import('./pages/account/ManagerProfile'));
 
 export default function App() {
   return (
@@ -53,13 +57,20 @@ export default function App() {
             <Route path="hotels/:id" element={<HotelDetails />} />
             <Route path="booking" element={<Booking />} />
             <Route path="bookings" element={<Bookings />} />
+            <Route path="bookings/:id/confirmed" element={<BookingConfirmed />} />
             <Route path="chat" element={<Chat />} />
+            <Route path="personal-info" element={<PersonalInfo />} />
+            <Route path="change-password" element={<ChangePassword />} />
           </Route>
         </Route>
 
         <Route element={<ProtectedRoute roles={['MANAGER']} />}>
           <Route path="/manager" element={<PortalLayout variant="manager" />}>
             <Route path="kyc" element={<ManagerKyc />} />
+            {/* Account pages are available before KYC approval too (personal data, not hotel data). */}
+            <Route path="profile" element={<ManagerProfile />} />
+            <Route path="personal-info" element={<PersonalInfo />} />
+            <Route path="change-password" element={<ChangePassword />} />
             <Route element={<ProtectedRoute roles={['MANAGER']} requireApproval />}>
               <Route index element={<Navigate to="dashboard" replace />} />
               <Route path="dashboard" element={<ManagerDashboard />} />

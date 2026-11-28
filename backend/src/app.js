@@ -23,8 +23,10 @@ app.use(cors({
 app.use(express.json({ limit: '1mb' }));
 if (!env.isTest) app.use(morgan(env.isProduction ? 'combined' : 'dev'));
 
-// Only panorama images are public. KYC documents live in storage/kyc and are served
-// exclusively through the authorised /api/kyc/:id/documents endpoint.
+// Only panorama images and profile photos (random, unguessable file names; images only) are public.
+// KYC documents live in storage/kyc and are served exclusively through the authorised
+// /api/kyc/:id/documents endpoint.
+app.use('/uploads/avatars', express.static(path.join(env.publicUploadDir, 'avatars'), { fallthrough: false, index: false, setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff') }));
 app.use('/uploads/panoramas', express.static(path.join(env.publicUploadDir, 'panoramas'), { fallthrough: false, index: false }));
 
 const openApiPath = path.resolve(__dirname, '../../docs/openapi.yaml');

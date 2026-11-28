@@ -7,6 +7,47 @@ const isoDate = (chain, label) => chain.matches(/^\d{4}-\d{2}-\d{2}$/).withMessa
 const stringArray = (field) => body(field).optional().isArray({ max: 50 }).withMessage(`${field} must be a list`)
   .custom((arr) => arr.every((s) => typeof s === 'string' && s.length <= 60)).withMessage(`${field} must contain short text values`);
 
+const { INDIAN_STATES, PIN_CODE, validPhone, normalizePhone } = require('../utils/india');
+
+const strongPassword = (field) => body(field).isString().isLength({ min: 8, max: 128 }).withMessage('Password must be 8-128 characters')
+  .matches(/[A-Za-z]/).withMessage('Password must contain a letter')
+  .matches(/\d/).withMessage('Password must contain a number');
+
+const GENDERS = ['MALE', 'FEMALE', 'NON_BINARY', 'PREFER_NOT_TO_SAY', 'OTHER'];
+// Optional field that may also be sent as '' or null to clear it.
+const optionalBlank = (chain) => chain.optional({ values: 'null' }).if((v) => v !== '');
+
+/** Date of birth: real date in the past, age 13-120. */
+function validDob(v) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const d = new Date(`${v}T00:00:00Z`);
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== v) return false;
+  const age = (Date.now() - d.getTime()) / (365.25 * 86400000);
+  return age >= 13 && age <= 120;
+}
+
+/** Address section: all empty clears it; otherwise line 1, city, postal code and country are required. */
+function validAddress(a) {
+  if (a === null) return true;
+  if (typeof a !== 'object' || Array.isArray(a)) throw new Error('Address must be an object');
+  const f = (k) => (a[k] == null ? '' : String(a[k]).trim());
+  const keys = ['line1', 'line2', 'city', 'state', 'postalCode', 'country'];
+  if (Object.keys(a).some((k) => !keys.includes(k))) throw new Error('Unknown address field');
+  if (keys.every((k) => !f(k))) return true;
+  if (f('line1').length < 3 || f('line1').length > 160) throw new Error('Address line 1 is required (3-160 characters)');
+  if (f('line2').length > 160) throw new Error('Address line 2 can be at most 160 characters');
+  if (f('city').length < 2 || f('city').length > 80) throw new Error('City is required');
+  if (!/^[A-Z]{2}$/.test(f('country'))) throw new Error('Country is required');
+  if (f('country') === 'IN') {
+    if (!INDIAN_STATES.includes(f('state'))) throw new Error('Choose a valid Indian state or union territory');
+    if (!PIN_CODE.test(f('postalCode'))) throw new Error('Enter a valid 6-digit PIN code');
+  } else {
+    if (f('state').length > 80) throw new Error('State/region can be at most 80 characters');
+    if (!/^[A-Za-z0-9 -]{3,12}$/.test(f('postalCode'))) throw new Error('Enter a valid postal code');
+  }
+  return true;
+}
+
 const password = body('password').isString().isLength({ min: 8, max: 128 }).withMessage('Password must be 8-128 characters')
   .matches(/[A-Za-z]/).withMessage('Password must contain a letter')
   .matches(/\d/).withMessage('Password must contain a number');
@@ -14,12 +55,49 @@ const password = body('password').isString().isLength({ min: 8, max: 128 }).with
 module.exports = {
   ASPECTS,
   idParam,
-  register: [
-    body('name').trim().isLength({ min: 2, max: 120 }).withMessage('Name must be 2-120 characters'),
-    body('email').trim().isEmail().withMessage('A valid email is required').isLength({ max: 255 }),
-    password,
+  registerStart: [
+    body('email').trim().isEmail().withMessage('Enter a valid email address').isLength({ max: 255 }),
+  ],
+  registerVerify: [
+    body('email').trim().isEmail().withMessage('Enter a valid email address'),
+    body('otp').trim().matches(/^\d{6}$/).withMessage('Enter the 6-digit code'),
+  ],
+  registerComplete: [
+    body('registrationToken').isString().notEmpty().withMessage('Please verify your email first'),
     body('role').isIn(['TRAVELLER', 'MANAGER']).withMessage('Role must be TRAVELLER or MANAGER'),
-    body('phone').optional({ values: 'falsy' }).trim().matches(/^[+\d][\d\s-]{6,20}$/).withMessage('Invalid phone number'),
+    body('name').trim().isLength({ min: 2, max: 120 }).withMessage('Full name must be 2-120 characters'),
+    body('displayName').optional({ values: 'falsy' }).trim().isLength({ max: 60 }).withMessage('Display name can be at most 60 characters'),
+    body('phone').if(body('role').equals('MANAGER')).trim().notEmpty().withMessage('Managers must provide a phone number'),
+    body('phone').optional({ values: 'falsy' }).trim().customSanitizer(normalizePhone).custom(validPhone).withMessage('Enter a valid phone number (Indian mobile: 10 digits starting 6-9)'),
+    password,
+    body('confirmPassword').optional().custom((v, { req }) => v === req.body.password).withMessage('Passwords do not match'),
+  ],
+  personalInfo: [
+    body().custom((b) => {
+      const allowed = ['name', 'displayName', 'phone', 'dateOfBirth', 'nationality', 'gender', 'address'];
+      const keys = Object.keys(b || {});
+      if (!keys.length) throw new Error('Nothing to update');
+      if (keys.some((k) => !allowed.includes(k))) throw new Error('Unknown field');
+      return true;
+    }),
+    body('name').optional().isString().trim().isLength({ min: 2, max: 120 }).withMessage('Name must be 2-120 characters'),
+    optionalBlank(body('displayName')).isString().trim().isLength({ max: 60 }).withMessage('Display name can be at most 60 characters'),
+    optionalBlank(body('phone')).isString().trim().customSanitizer(normalizePhone).custom(validPhone).withMessage('Enter a valid phone number (Indian mobile: 10 digits starting 6-9)'),
+    optionalBlank(body('dateOfBirth')).custom(validDob).withMessage('Enter a valid date of birth (age 13-120)'),
+    optionalBlank(body('nationality')).matches(/^[A-Z]{2}$/).withMessage('Choose a country/region'),
+    optionalBlank(body('gender')).isIn(GENDERS).withMessage('Choose a gender option'),
+    body('address').optional({ values: 'null' }).custom(validAddress),
+  ],
+  changePassword: [
+    body('currentPassword').isString().notEmpty().withMessage('Enter your current password'),
+    strongPassword('newPassword'),
+  ],
+  emailChangeStart: [
+    body('newEmail').trim().isEmail().withMessage('Enter a valid email address').isLength({ max: 255 }),
+    body('currentPassword').isString().notEmpty().withMessage('Enter your current password to confirm'),
+  ],
+  otpOnly: [
+    body('otp').trim().matches(/^\d{6}$/).withMessage('Enter the 6-digit code'),
   ],
   login: [
     body('email').trim().isEmail().withMessage('A valid email is required'),
@@ -104,7 +182,7 @@ module.exports = {
     const opt = (chain) => (partial ? chain.optional() : chain);
     return [
       ...(partial ? [] : [body('hotelId').isInt({ min: 1 }).withMessage('hotelId is required').toInt()]),
-      opt(body('roomType')).isString().trim().isLength({ min: 2, max: 60 }).withMessage('Room type is required'),
+      opt(body('roomType')).isString().trim().isIn(require('../utils/roomTypes').ACCEPTED_ROOM_TYPES).withMessage('Choose a room type from the list'),
       body('description').optional().isString().isLength({ max: 2000 }),
       opt(body('capacity')).isInt({ min: 1, max: 20 }).withMessage('Capacity must be 1-20').toInt(),
       opt(body('basePrice')).isFloat({ gt: 0, max: 10000000 }).withMessage('Base price must be greater than 0').toFloat(),

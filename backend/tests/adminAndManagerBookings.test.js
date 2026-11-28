@@ -14,7 +14,7 @@ jest.mock('../src/services/greenService', () => ({ recomputeGreenScores: jest.fn
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
-const { api, resetDb, createUser, createHotelWithRoom, day, PASSWORD, sequelize } = require('./helpers');
+const { api, resetDb, createUser, createHotelWithRoom, day, PASSWORD, sequelize, registerVerified } = require('./helpers');
 const { Booking, ActivityLog } = require('../src/models');
 
 beforeAll(resetDb);
@@ -54,9 +54,9 @@ describe('complete manager KYC flow', () => {
     const pdf = path.join(os.tmpdir(), 'kyc-flow.pdf');
     fs.writeFileSync(pdf, '%PDF-1.4 flow test');
     const admin = await createUser('ADMIN');
-    const reg = await api().post('/api/auth/register').send({ name: 'Flow Manager', email: 'flow.manager@test.local', password: 'Secret123', role: 'MANAGER' });
-    const auth = { Authorization: `Bearer ${reg.body.data.token}` };
-    expect(reg.body.data.user.managerStatus).toBe('PENDING');
+    const session = await registerVerified({ name: 'Flow Manager', email: 'flow.manager@test.local', password: 'Secret123', role: 'MANAGER' });
+    const auth = { Authorization: `Bearer ${session.token}` };
+    expect(session.user.managerStatus).toBe('PENDING');
     expect((await api().get('/api/manager/hotels').set(auth)).status).toBe(403);
 
     const submit = (name) => api().post('/api/kyc').set(auth)

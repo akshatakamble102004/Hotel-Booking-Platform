@@ -30,10 +30,10 @@ function arg(name) {
     throw new Error(`${email} is already a ${existing.role} account; use a different email for the administrator`);
   }
   if (existing) {
-    await existing.update({ passwordHash, name, isActive: true });
+    await existing.update({ passwordHash, name, isActive: true, emailVerified: true });
     console.log(`Updated administrator ${email}`);
   } else {
-    await User.create({ name, email, passwordHash, role: 'ADMIN' });
+    await User.create({ name, email, passwordHash, role: 'ADMIN', emailVerified: true, emailVerifiedAt: new Date() });
     console.log(`Created administrator ${email}`);
   }
   await sequelize.close();

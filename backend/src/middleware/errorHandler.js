@@ -9,8 +9,9 @@ function notFound(req, res) {
 // eslint-disable-next-line no-unused-vars
 function errorHandler(err, req, res, next) {
   if (err instanceof multer.MulterError) {
+    const maxMb = ['photo', 'avatar'].includes(err.field) ? 2 : Math.round(env.maxUploadBytes / 1024 / 1024);
     const message = err.code === 'LIMIT_FILE_SIZE'
-      ? `File too large (max ${Math.round(env.maxUploadBytes / 1024 / 1024)} MB)`
+      ? `File too large (max ${maxMb} MB)`
       : 'Invalid file upload';
     return res.status(400).json({ success: false, message });
   }
@@ -26,6 +27,9 @@ function errorHandler(err, req, res, next) {
   if (err.expose && err.statusCode) {
     const body = { success: false, message: err.message };
     if (err.details) body.errors = err.details;
+    // Machine-readable reason (e.g. EMAIL_NOT_VERIFIED) and safe extra fields for the client.
+    if (typeof err.code === 'string') body.code = err.code;
+    if (err.extra) Object.assign(body, err.extra);
     return res.status(err.statusCode).json(body);
   }
   if (!env.isTest) console.error('[unhandled]', err);

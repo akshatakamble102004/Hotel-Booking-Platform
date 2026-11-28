@@ -3,11 +3,13 @@ const rateLimit = require('express-rate-limit');
 const env = require('../config/env');
 const validate = require('../middleware/validate');
 const { authenticate, authorize, requireApprovedManager } = require('../middleware/auth');
-const { kycUpload, panoramaUpload } = require('../middleware/upload');
+const { kycUpload, panoramaUpload, avatarUpload } = require('../middleware/upload');
 const asyncHandler = require('../utils/asyncHandler');
 const v = require('./validators');
 
 const auth = require('../controllers/authController');
+const mail = require('../services/mailService');
+const profile = require('../controllers/profileController');
 const traveller = require('../controllers/travellerController');
 const hotels = require('../controllers/hotelController');
 const bookings = require('../controllers/bookingController');
@@ -31,10 +33,31 @@ router.get('/health', h(async (req, res) => {
   res.json({ success: true, data: { api: 'ok', mlService: (await ml.isAvailable()) ? 'ok' : 'unavailable', externalApis: env.enableExternalApis, currency: env.currencyCode } });
 }));
 
+// Verification endpoints get their own per-IP budget on top of the per-code attempt limit.
+const otpLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: env.isTest ? 1000 : 30, standardHeaders: true, legacyHeaders: false, message: { success: false, message: 'Too many verification attempts, please try again later' } });
+
 // ---------- Auth ----------
-router.post('/auth/register', authLimiter, validate(v.register), h(auth.register));
+// Email-first registration: start (send code) -> verify (code) -> complete (details + optional photo).
+router.post('/auth/register/start', otpLimiter, validate(v.registerStart), h(auth.registerStart));
+router.post('/auth/register/resend', otpLimiter, validate(v.registerStart), h(auth.registerResend));
+router.post('/auth/register/verify', otpLimiter, validate(v.registerVerify), h(auth.registerVerify));
+router.post('/auth/register/complete', authLimiter, avatarUpload('photo'), validate(v.registerComplete), h(auth.registerComplete));
 router.post('/auth/login', authLimiter, validate(v.login), h(auth.login));
 router.get('/auth/me', authenticate, h(auth.me));
+
+// ---------- Personal information (own account only: no user id in any of these routes) ----------
+const me = express.Router();
+me.use(authenticate, authorize('TRAVELLER', 'MANAGER'));
+me.get('/profile', h(profile.get));
+me.patch('/profile', validate(v.personalInfo), h(profile.update));
+me.post('/avatar', avatarUpload('avatar'), h(profile.uploadAvatar));
+me.delete('/avatar', h(profile.removeAvatar));
+me.put('/password', authLimiter, validate(v.changePassword), h(profile.changePassword));
+me.post('/email-change', otpLimiter, validate(v.emailChangeStart), h(profile.emailChangeStart));
+me.post('/email-change/resend', otpLimiter, h(profile.emailChangeResend));
+me.post('/email-change/verify', otpLimiter, validate(v.otpOnly), h(profile.emailChangeVerify));
+me.delete('/email-change', h(profile.emailChangeCancel));
+router.use('/me', me);
 
 // ---------- Public hotel catalogue (read-only) ----------
 router.get('/hotels', h(hotels.list));
@@ -112,6 +135,11 @@ router.use('/manager', manager);
 const admin = express.Router();
 admin.use(authenticate, authorize('ADMIN'));
 admin.get('/stats', h(kyc.adminStats));
+// Email (OTP) service health for administrators: re-checks the SMTP login; never returns credentials.
+admin.get('/email-status', h(async (req, res) => {
+  await mail.verifyConnection();
+  res.json({ success: true, data: mail.getStatus() });
+}));
 admin.get('/kyc', h(kyc.adminList));
 admin.patch('/kyc/:id', validate(v.kycReview), h(kyc.adminReview));
 admin.get('/reviews/flagged', h(kyc.flaggedReviews));

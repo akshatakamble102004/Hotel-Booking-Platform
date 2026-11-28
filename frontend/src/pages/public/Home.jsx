@@ -17,7 +17,7 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
 function Stars({ value }) {
   if (!value) return <span className="muted" style={{ fontSize: '0.8rem' }}>No reviews yet</span>;
   const full = Math.round(Number(value));
-  return <span style={{ color: '#f59e0b', fontSize: '0.9rem' }}>{'★'.repeat(full)}{'☆'.repeat(5 - full)} <span style={{ color: 'inherit', fontSize: '0.78rem', opacity: 0.75 }}>{Number(value).toFixed(1)}</span></span>;
+  return <span style={{ color: '#b08f52', fontSize: '0.9rem' }}>{'★'.repeat(full)}{'☆'.repeat(5 - full)} <span style={{ color: 'inherit', fontSize: '0.78rem', opacity: 0.75 }}>{Number(value).toFixed(1)}</span></span>;
 }
 
 function HotelResultCard({ hotel }) {
@@ -87,7 +87,7 @@ export default function Home() {
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Search hotels"
             />
-            <button type="submit" className="btn" style={{ background: 'white', color: 'var(--primary)' }} disabled={searching}>
+            <button type="submit" className="btn" style={{ background: 'var(--accent)', color: 'var(--primary)' }} disabled={searching}>
               {searching ? 'Searching…' : 'Search'}
             </button>
             <Link to="/register" className="btn secondary">Sign up free</Link>

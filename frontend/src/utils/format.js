@@ -39,7 +39,24 @@ export function assetUrl(path) {
 export const ASPECTS = ['Room & Comfort', 'Staff & Service', 'Cleanliness', 'Food & Dining', 'Location', 'Cost-effectiveness'];
 export const INTERESTS = ['food', 'culture', 'history', 'shopping', 'nightlife', 'nature', 'relaxation', 'fitness', 'sightseeing', 'photography', 'family', 'business'];
 export const FACILITIES = ['Free WiFi', 'Swimming pool', 'Gym', 'Spa', 'Restaurant', 'Bar', 'Breakfast included', 'Airport shuttle', 'Parking', 'Room service', 'Bicycle rental', 'Co-working space', 'Rooftop garden', 'Laundry service'];
-export const ROOM_TYPES = ['Standard', 'Deluxe', 'Suite', 'Family'];
+export const ROOM_TYPES = [
+  'Standard Room',
+  'Deluxe Room',
+  'Premium Room',
+  'Family Suite',
+  'Executive Room',
+  'Superior Room',
+  'Junior Suite',
+  'Presidential Suite',
+  'Twin Room',
+  'Single Room',
+  'Double Room',
+  'Accessible Room',
+];
+/** Options for a room-type dropdown. A room saved with an older type keeps that value selectable. */
+export function roomTypeOptions(current) {
+  return current && !ROOM_TYPES.includes(current) ? [current, ...ROOM_TYPES] : ROOM_TYPES;
+}
 export const GREEN_FEATURES = {
   solar_power: 'Solar power', led_lighting: 'LED lighting', smart_hvac: 'Smart HVAC', energy_star_appliances: 'Energy-efficient appliances',
   ev_charging: 'EV charging', low_flow_fixtures: 'Low-flow fixtures', rainwater_harvesting: 'Rainwater harvesting',

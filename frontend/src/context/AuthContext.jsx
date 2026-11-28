@@ -47,19 +47,12 @@ export function AuthProvider({ children }) {
     return u;
   }, []);
 
-  const register = useCallback(async (body) => {
-    const { token, user: u } = await authApi.register(body);
-    tokenStore.set(token);
-    setUser(u);
-    return u;
-  }, []);
-
   const logout = useCallback(() => {
     tokenStore.clear();
     setUser(null);
   }, []);
 
-  const value = useMemo(() => ({ user, loading, login, register, logout, refresh }), [user, loading, login, register, logout, refresh]);
+  const value = useMemo(() => ({ user, loading, login, logout, refresh }), [user, loading, login, logout, refresh]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

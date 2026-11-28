@@ -14,4 +14,4 @@ export default function ChartCard({ title, subtitle, children, actions, height =
   );
 }
 
-export const CHART_COLORS = { primary: '#0f5c63', accent: '#c8873a', green: '#2f8a4c', red: '#c2413b', grey: '#9aa3ad', blue: '#3b6fb6' };
+export const CHART_COLORS = { primary: '#0f172a', accent: '#c9a96e', green: '#3f7d5c', red: '#b3473f', grey: '#94a3b8', blue: '#3b5b8c' };

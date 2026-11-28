@@ -26,7 +26,7 @@ export default function TravellerDashboard() {
         <p>Where are you staying next?</p>
         <form className="row" onSubmit={(e) => { e.preventDefault(); navigate(`/traveller/hotels?search=${encodeURIComponent(search)}`); }}>
           <input style={{ maxWidth: 420, background: 'white' }} placeholder="Search by hotel, area or city…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search hotels" />
-          <button type="submit" className="btn" style={{ background: 'white', color: 'var(--primary)' }}>Search</button>
+          <button type="submit" className="btn" style={{ background: 'var(--accent)', color: 'var(--primary)' }}>Search</button>
           <Link to="/traveller/planner" className="btn secondary">🗺️ Plan a trip</Link>
         </form>
       </section>

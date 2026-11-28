@@ -29,3 +29,7 @@ ml-service/datasets/processed/*
 # Trained model binaries are regenerated with `python -m training.train_all`
 # (evaluation/*.json metrics ARE committed as the record of locally evaluated results)
 ml-service/saved_models/*.joblib
+
+# Profile photos are user uploads (kept on the server, not in git)
+backend/storage/public/avatars/*
+!backend/storage/public/avatars/.gitkeep

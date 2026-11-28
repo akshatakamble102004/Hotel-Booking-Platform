@@ -10,6 +10,19 @@ import Spinner from '../../components/Spinner';
 import { EmptyState, ErrorState } from '../../components/States';
 import { PageHeader, StatCard, Stars } from '../../components/ui';
 
+/** Tells the administrator when registration emails (OTP) cannot be sent, and why. */
+function EmailServiceNotice() {
+  const state = useApi(() => adminApi.emailStatus(), []);
+  if (!state.data || state.data.state === 'ok') return null;
+  return (
+    <div className="notice danger" role="alert">
+      <b>Registration emails are not working.</b> New travellers and managers cannot receive their verification code.
+      <br /><small>{state.data.detail || state.data.state}. Set <code>SMTP_USER</code>, <code>SMTP_PASS</code> (Gmail App Password) and <code>EMAIL_FROM</code> in <code>.env</code>, then restart the backend.</small>{' '}
+      <button type="button" className="btn secondary sm" onClick={state.reload}>Check again</button>
+    </div>
+  );
+}
+
 function SystemAnalytics() {
   const state = useApi(() => adminApi.analytics(), []);
   if (state.loading && !state.data) return <Spinner label="Loading platform analytics…" />;
@@ -17,6 +30,7 @@ function SystemAnalytics() {
   const { users, kyc, hotels, bookings, reviews, monthly, signups, topHotels } = state.data;
   return (
     <>
+      <EmailServiceNotice />
       <div className="grid grid-4">
         <StatCard label="Pending KYC" value={kyc.pending} tone={kyc.pending ? 'warn' : 'good'} hint={<Link to="/admin/kyc">Review now</Link>} />
         <StatCard label="Travellers" value={users.travellers.toLocaleString()} hint={`${users.newLast30Days} new accounts in 30 days`} />

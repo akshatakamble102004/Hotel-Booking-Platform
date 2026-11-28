@@ -70,7 +70,7 @@ function writeDemoDoc(label) {
 }
 
 async function createUsers(passwordHash) {
-  const base = { passwordHash, isDemo: true };
+  const base = { passwordHash, isDemo: true, emailVerified: true };
   const users = {
     admin: await User.create({ ...base, name: 'Demo Admin', email: 'admin@demo.local', role: 'ADMIN' }),
     manager: await User.create({ ...base, name: 'Demo Manager', email: 'manager@demo.local', role: 'MANAGER', managerStatus: 'APPROVED', phone: '+66 2000 0001' }),
