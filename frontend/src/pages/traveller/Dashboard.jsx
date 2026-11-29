@@ -5,9 +5,12 @@ import useApi from '../../hooks/useApi';
 import { travellerApi } from '../../services/api';
 import { date, money } from '../../utils/format';
 import HotelCard from '../../components/HotelCard';
+import HScrollSection from '../../components/HScrollSection';
+import RevealSection from '../../components/RevealSection';
 import NearbyServices from '../../components/NearbyServices';
 import Spinner from '../../components/Spinner';
 import { EmptyState, ErrorState, MlUnavailable } from '../../components/States';
+import Icon from '../../components/Icon';
 
 export default function TravellerDashboard() {
   const { user } = useAuth();
@@ -20,24 +23,25 @@ export default function TravellerDashboard() {
   const { upcoming, recent, favourites, greenest, recommended } = state.data;
 
   return (
-    <div className="stack" style={{ gap: '1.5rem' }}>
-      <section className="hero">
-        <h1>Welcome back, {user.name.split(' ')[0]} 👋</h1>
+    <div className="stack" style={{ gap: '2rem' }}>
+      <section className="page-hero">
+        <p className="section-label" style={{ color: 'var(--gold-300)' }}>Dashboard</p>
+        <h1>Welcome back, {user.name.split(' ')[0]}</h1>
         <p>Where are you staying next?</p>
-        <form className="row" onSubmit={(e) => { e.preventDefault(); navigate(`/traveller/hotels?search=${encodeURIComponent(search)}`); }}>
-          <input style={{ maxWidth: 420, background: 'white' }} placeholder="Search by hotel, area or city…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search hotels" />
-          <button type="submit" className="btn" style={{ background: 'var(--accent)', color: 'var(--primary)' }}>Search</button>
-          <Link to="/traveller/planner" className="btn secondary">🗺️ Plan a trip</Link>
+        <form className="row" onSubmit={(e) => { e.preventDefault(); navigate(`/traveller/hotels?search=${encodeURIComponent(search)}`); }} style={{ marginTop: '0.75rem' }}>
+          <input style={{ maxWidth: 420, background: 'rgba(255,255,255,0.1)', borderColor: 'rgba(255,255,255,0.2)', color: '#fff', borderRadius: 10 }} placeholder="Search by hotel, area or city…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search hotels" />
+          <button type="submit" className="btn accent" style={{ borderRadius: 10 }}><Icon name="search" /> Search</button>
+          <Link to="/traveller/planner" className="btn secondary" style={{ background: 'transparent', color: '#fff', borderColor: 'rgba(255,255,255,0.3)' }}><Icon name="map" /> Plan a trip</Link>
         </form>
       </section>
 
-      <div className="grid grid-3">
+      <RevealSection as="div" className="grid grid-3">
         <div className="card span-2">
-          <h3>🧳 Upcoming stay</h3>
+          <h3><Icon name="luggage" /> Upcoming stay</h3>
           {upcoming ? (
             <div className="row between">
               <div>
-                <h2 style={{ marginBottom: 4 }}>{upcoming.room.hotel.name}</h2>
+                <h2 style={{ marginBottom: 4, fontFamily: 'var(--font-display)', fontWeight: 600 }}>{upcoming.room.hotel.name}</h2>
                 <div className="muted">{upcoming.room.roomType} · {date(upcoming.checkIn)} → {date(upcoming.checkOut)} · {upcoming.guests} guest(s)</div>
                 <div style={{ marginTop: 6 }}><b>{money(upcoming.totalPrice)}</b> total</div>
               </div>
@@ -46,10 +50,10 @@ export default function TravellerDashboard() {
                 <Link className="btn" to="/traveller/bookings">Manage</Link>
               </div>
             </div>
-          ) : <EmptyState icon="🛎️" title="No upcoming stays"><Link to="/traveller/hotels">Find a hotel</Link></EmptyState>}
+          ) : <EmptyState icon={<Icon name="hotel" />} title="No upcoming stays"><Link to="/traveller/hotels">Find a hotel</Link></EmptyState>}
         </div>
         <div className="card">
-          <h3>🕘 Recent bookings</h3>
+          <h3><Icon name="recent" /> Recent bookings</h3>
           {recent.length === 0 ? <p className="muted">No bookings yet.</p> : (
             <ul style={{ margin: 0, paddingLeft: '1rem' }}>
               {recent.map((b) => (
@@ -60,23 +64,29 @@ export default function TravellerDashboard() {
             </ul>
           )}
         </div>
-      </div>
+      </RevealSection>
 
-      <section>
-        <div className="row between"><h2>✨ Recommended for you</h2><Link to="/traveller/recommendations">See all & why</Link></div>
+      <RevealSection>
+        <div className="section-head">
+          <div>
+            <p className="section-label">Personalised</p>
+            <h2>Recommended for you</h2>
+          </div>
+          <Link to="/traveller/recommendations" className="link">See all & why →</Link>
+        </div>
         {recommended.error ? <MlUnavailable message={recommended.error} /> : (
           <>
             {recommended.coldStart && <div className="notice" style={{ marginBottom: '0.75rem' }}>New here? Recommendations use your preferences and review aspects until you have rated a few stays. <Link to="/traveller/profile">Set your preferences</Link></div>}
-            <div className="grid grid-4">
+            <HScrollSection>
               {recommended.items.map((r) => <HotelCard key={r.hotelId} hotel={r.hotel} reasons={r.reasons} score={r.score} />)}
-            </div>
+            </HScrollSection>
           </>
         )}
-      </section>
+      </RevealSection>
 
-      <div className="grid grid-2">
+      <RevealSection as="div" className="grid grid-2">
         <section className="card">
-          <h3>❤️ Favourite hotels</h3>
+          <h3><Icon name="heart" /> Favourite hotels</h3>
           {favourites.length === 0 ? <p className="muted">Tap the heart on any hotel to save it here.</p> : (
             <table><tbody>
               {favourites.map((h) => (
@@ -86,14 +96,14 @@ export default function TravellerDashboard() {
           )}
         </section>
         <section className="card">
-          <h3>🌿 Greenest stays</h3>
+          <h3><Icon name="leaf" /> Greenest stays</h3>
           <table><tbody>
             {greenest.map((h) => (
               <tr key={h.id}><td><Link to={`/traveller/hotels/${h.id}`}>{h.name}</Link></td><td><span className="badge green">{Math.round(h.greenScore)}/100</span></td></tr>
             ))}
           </tbody></table>
         </section>
-      </div>
+      </RevealSection>
 
       {upcoming && <NearbyServices hotelId={upcoming.room.hotel.id} compact />}
     </div>

@@ -9,6 +9,7 @@ import ChartCard, { CHART_COLORS } from '../../components/ChartCard';
 import Spinner from '../../components/Spinner';
 import { EmptyState, ErrorState } from '../../components/States';
 import { PageHeader, StatCard, Stars } from '../../components/ui';
+import Icon from '../../components/Icon';
 
 /** Tells the administrator when registration emails (OTP) cannot be sent, and why. */
 function EmailServiceNotice() {
@@ -83,10 +84,10 @@ export default function AdminDashboard() {
       <PageHeader title="Administrator dashboard" subtitle="System-wide figures computed live from PostgreSQL." />
       <SystemAnalytics />
       <div className="card">
-        <div className="card-header"><h3>🚩 Reviews flagged for rating-text inconsistency</h3><small>Flagged reviews stay visible until you decide; nothing is deleted automatically.</small></div>
+        <div className="card-header"><h3><Icon name="flag" /> Reviews flagged for rating-text inconsistency</h3><small>Flagged reviews stay visible until you decide; nothing is deleted automatically.</small></div>
         {flagged.loading && !flagged.data && <Spinner />}
         {flagged.error && <ErrorState message={flagged.error} onRetry={flagged.reload} />}
-        {flagged.data && (flagged.data.length === 0 ? <EmptyState icon="✅" title="No reviews awaiting moderation" /> : (
+        {flagged.data && (flagged.data.length === 0 ? <EmptyState icon={<Icon name="success" />} title="No reviews awaiting moderation" /> : (
           <div className="table-wrap">
             <table>
               <thead><tr><th>Hotel</th><th>Rating</th><th>Text sentiment</th><th>Score</th><th>Review</th><th /></tr></thead>

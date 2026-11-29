@@ -8,6 +8,8 @@ import Modal, { ConfirmDialog } from '../../components/Modal';
 import Spinner from '../../components/Spinner';
 import { EmptyState, ErrorState } from '../../components/States';
 import { ChipSelect, Field, PageHeader } from '../../components/ui';
+import Icon from '../../components/Icon';
+import LocationPicker from '../../components/LocationPicker';
 
 const EMPTY = { name: '', description: '', address: '', city: 'Bangkok', neighbourhood: '', latitude: '', longitude: '', starRating: 3, amenities: [], greenInformation: {}, imageUrl: '', panoramaUrl: '', checkInTime: '14:00', checkOutTime: '12:00', freeCancellationHours: 48 };
 
@@ -16,8 +18,7 @@ function validate(f) {
   if (f.name.trim().length < 2) e.name = 'Required';
   if (f.address.trim().length < 3) e.address = 'Required';
   if (f.neighbourhood.trim().length < 2) e.neighbourhood = 'Required';
-  if (f.latitude === '' || Number.isNaN(Number(f.latitude)) || Math.abs(f.latitude) > 90) e.latitude = '-90 to 90';
-  if (f.longitude === '' || Number.isNaN(Number(f.longitude)) || Math.abs(f.longitude) > 180) e.longitude = '-180 to 180';
+  if (f.latitude === '' || f.longitude === '') e.location = 'Click the map to place the hotel';
   return e;
 }
 
@@ -66,8 +67,10 @@ function HotelForm({ initial, onSaved, onClose }) {
         <Field label="Address" className="full" error={errors.address}><input value={form.address} onChange={set('address')} /></Field>
         <Field label="Neighbourhood" error={errors.neighbourhood}><input value={form.neighbourhood} onChange={set('neighbourhood')} /></Field>
         <Field label="City"><input value={form.city} onChange={set('city')} /></Field>
-        <Field label="Latitude" error={errors.latitude}><input type="number" step="any" value={form.latitude} onChange={set('latitude')} /></Field>
-        <Field label="Longitude" error={errors.longitude}><input type="number" step="any" value={form.longitude} onChange={set('longitude')} /></Field>
+        <Field label="Location on map" className="full" error={errors.location}>
+          <LocationPicker latitude={form.latitude} longitude={form.longitude} error={errors.location}
+            onChange={(lat, lng) => { setForm({ ...form, latitude: Number(lat.toFixed(6)), longitude: Number(lng.toFixed(6)) }); setErrors({ ...errors, location: undefined }); }} />
+        </Field>
         <Field label="Check-in time"><input type="time" value={form.checkInTime} onChange={set('checkInTime')} /></Field>
         <Field label="Check-out time"><input type="time" value={form.checkOutTime} onChange={set('checkOutTime')} /></Field>
         <Field label="Free cancellation (hours before check-in)"><input type="number" min="0" max="720" value={form.freeCancellationHours} onChange={set('freeCancellationHours')} /></Field>
@@ -111,7 +114,7 @@ export default function ManagerHotels() {
       <PageHeader title="My hotels" subtitle="Create and edit properties. Facilities and location feed the Green Score." actions={<button type="button" className="btn" onClick={() => setEditing({})}>+ Add hotel</button>} />
       {state.loading && !state.data && <Spinner />}
       {state.error && <ErrorState message={state.error} onRetry={state.reload} />}
-      {state.data && (state.data.length === 0 ? <EmptyState icon="🏨" title="No hotels yet"><button type="button" className="btn" onClick={() => setEditing({})}>Add your first hotel</button></EmptyState> : (
+      {state.data && (state.data.length === 0 ? <EmptyState icon={<Icon name="hotel" />} title="No hotels yet"><button type="button" className="btn" onClick={() => setEditing({})}>Add your first hotel</button></EmptyState> : (
         <div className="card table-wrap">
           <table>
             <thead><tr><th>Hotel</th><th>Neighbourhood</th><th>Room types</th><th>Units</th><th>Green score</th><th /></tr></thead>
@@ -122,7 +125,7 @@ export default function ManagerHotels() {
                   <td>{h.neighbourhood}</td>
                   <td>{h.rooms.map((r) => r.roomType).join(', ') || <small>none</small>}</td>
                   <td className="mono">{h.rooms.reduce((s, r) => s + r.totalUnits, 0)}</td>
-                  <td>{h.greenScore ? <span className="badge green">🌿 {Math.round(h.greenScore.score)}</span> : <small>pending</small>}</td>
+                  <td>{h.greenScore ? <span className="badge green"><Icon name="leaf" /> {Math.round(h.greenScore.score)}</span> : <small>pending</small>}</td>
                   <td className="row" style={{ gap: '0.35rem', flexWrap: 'nowrap' }}>
                     <Link className="btn ghost sm" to={`/manager/rooms?hotelId=${h.id}`}>Rooms</Link>
                     <button type="button" className="btn secondary sm" onClick={() => setEditing(h)}>Edit</button>

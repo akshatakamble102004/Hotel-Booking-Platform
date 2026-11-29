@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import useApi from '../../hooks/useApi';
-import { errorMessage, hotelApi, travellerApi } from '../../services/api';
+import { bookingApi, errorMessage, hotelApi, travellerApi } from '../../services/api';
 import { ASPECTS, assetUrl, date, isoDay, money } from '../../utils/format';
 import PanoramaViewer from '../../components/PanoramaViewer';
 import GreenScoreCard from '../../components/GreenScoreCard';
@@ -11,6 +11,7 @@ import PricingBreakdown from '../../components/PricingBreakdown';
 import Spinner from '../../components/Spinner';
 import { DemoBadge, ErrorState, MlUnavailable } from '../../components/States';
 import { Field, ScoreBar, SentimentBadge, Stars, Tabs } from '../../components/ui';
+import Icon from '../../components/Icon';
 
 function StayForm({ stay, setStay }) {
   return (
@@ -22,7 +23,7 @@ function StayForm({ stay, setStay }) {
   );
 }
 
-function Rooms({ hotel, stay }) {
+function Rooms({ hotel, stay, activeBooking }) {
   const navigate = useNavigate();
   const [quotes, setQuotes] = useState({});
   const [busy, setBusy] = useState(null);
@@ -43,6 +44,12 @@ function Rooms({ hotel, stay }) {
 
   return (
     <div className="stack">
+      {activeBooking && (
+        <div className="notice">
+          You already have an active booking at this hotel: <b>#{activeBooking.id}</b>, {date(activeBooking.checkIn)} to {date(activeBooking.checkOut)}.
+          You can book again once it is completed or cancelled.
+        </div>
+      )}
       {hotel.rooms.map((room) => {
         const q = quotes[room.id];
         const stale = q && (q.checkIn !== stay.checkIn || q.checkOut !== stay.checkOut || q.guests !== stay.guests);
@@ -51,7 +58,7 @@ function Rooms({ hotel, stay }) {
             <div className="row between">
               <div>
                 <h3 style={{ margin: 0 }}>{room.roomType}</h3>
-                <small>👥 up to {room.capacity} · {room.amenities.join(' · ')}</small>
+                <small><Icon name="users" /> up to {room.capacity} · {room.amenities.join(' · ')}</small>
               </div>
               <div className="row">
                 <div style={{ textAlign: 'right' }}><small>base</small> <b>{money(room.basePrice)}</b><small>/night</small></div>
@@ -67,7 +74,9 @@ function Rooms({ hotel, stay }) {
                     <div className="stack" style={{ justifyContent: 'center', alignItems: 'flex-start' }}>
                       <div style={{ fontSize: '1.5rem', fontWeight: 800 }}>{money(q.totalPrice)}</div>
                       <small>{q.nights.length} night(s), {q.guests} guest(s)</small>
-                      <button type="button" className="btn" onClick={() => navigate('/traveller/booking', { state: { quote: q } })}>Book now</button>
+                      {activeBooking
+                        ? <small className="muted">Already booked at this hotel</small>
+                        : <button type="button" className="btn" onClick={() => navigate('/traveller/booking', { state: { quote: q } })}>Book now</button>}
                     </div>
                   </div>
                 ) : <div className="notice danger">Sold out on {q.unavailableDates.map(date).join(', ')}. Try other dates.</div>}
@@ -111,7 +120,7 @@ function ReviewInsights({ hotel }) {
     <div className="stack">
       <div className="grid grid-2">
         <div className="card">
-          <h3>🔎 Aspect scores</h3>
+          <h3><Icon name="reviewIntel" /> Aspect scores</h3>
           <small>From sentence-level sentiment of guest reviews.</small>
           <div className="stack" style={{ gap: '0.6rem', marginTop: '0.75rem' }}>
             {ASPECTS.map((a) => (
@@ -123,7 +132,7 @@ function ReviewInsights({ hotel }) {
           </div>
         </div>
         <div className="card">
-          <h3>😊 Review sentiment</h3>
+          <h3><Icon name="sentiment" /> Review sentiment</h3>
           {data && (
             <div className="stack" style={{ gap: '0.5rem' }}>
               {['Positive', 'Neutral', 'Negative'].map((s) => (
@@ -132,14 +141,14 @@ function ReviewInsights({ hotel }) {
                   <ScoreBar value={data.sentimentSummary[s]} max={total || 1} tone={{ Positive: 'green', Neutral: 'amber', Negative: 'red' }[s]} />
                 </div>
               ))}
-              <div className="notice warn">🚩 {data.flaggedCount} review(s) flagged for a potential rating-text inconsistency. Flagged reviews are kept for moderation, not deleted.</div>
+              <div className="notice warn"><Icon name="flag" /> {data.flaggedCount} review(s) flagged for a potential rating-text inconsistency. Flagged reviews are kept for moderation, not deleted.</div>
             </div>
           )}
         </div>
       </div>
 
       <div className="card">
-        <div className="card-header"><h3>💬 Guest reviews</h3>{data && <small>{data.total} reviews</small>}</div>
+        <div className="card-header"><h3><Icon name="reviews" /> Guest reviews</h3>{data && <small>{data.total} reviews</small>}</div>
         {reviews.loading && !data && <Spinner />}
         {reviews.error && <ErrorState message={reviews.error} onRetry={reviews.reload} />}
         {data && (
@@ -152,7 +161,7 @@ function ReviewInsights({ hotel }) {
                   </div>
                   <div className="row" style={{ gap: '0.35rem' }}>
                     <SentimentBadge sentiment={r.sentiment} />
-                    {r.flagged && <span className="badge red" title={`Inconsistency score ${r.inconsistencyScore}`}>🚩 Rating-text inconsistency</span>}
+                    {r.flagged && <span className="badge red" title={`Inconsistency score ${r.inconsistencyScore}`}><Icon name="flag" /> Rating-text inconsistency</span>}
                     {r.isDemo && <DemoBadge />}
                   </div>
                 </div>
@@ -169,7 +178,7 @@ function ReviewInsights({ hotel }) {
       </div>
 
       <form className="card stack" onSubmit={submit}>
-        <h3>✍️ Write a review · AI analysis</h3>
+        <h3><Icon name="review" /> Write a review · AI analysis</h3>
         <div className="form-grid">
           <Field label="Rating"><select value={form.rating} onChange={(e) => setForm({ ...form, rating: Number(e.target.value) })}>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{'★'.repeat(n)} ({n})</option>)}</select></Field>
           <Field label="Title"><input value={form.title} maxLength={200} onChange={(e) => setForm({ ...form, title: e.target.value })} /></Field>
@@ -188,7 +197,7 @@ function ReviewInsights({ hotel }) {
             {analysis.inconsistency && (
               <div style={{ marginTop: 6 }}>
                 <b>Rating-text consistency:</b> {analysis.inconsistency.flagged
-                  ? <span className="badge red">🚩 {analysis.inconsistency.reason}</span>
+                  ? <span className="badge red"><Icon name="flag" /> {analysis.inconsistency.reason}</span>
                   : <span className="badge green">Consistent</span>} <small>(score {analysis.inconsistency.score})</small>
               </div>
             )}
@@ -206,6 +215,7 @@ export default function HotelDetails() {
   const [tour, setTour] = useState(null);
   const state = useApi(() => hotelApi.get(id), [id]);
   const favs = useApi(() => travellerApi.favourites(), []);
+  const active = useApi(() => bookingApi.activeAtHotel(id), [id]);
 
   if (state.loading && !state.data) return <Spinner label="Loading hotel…" />;
   if (state.error) return <ErrorState message={state.error} onRetry={state.reload} />;
@@ -224,25 +234,35 @@ export default function HotelDetails() {
 
   return (
     <div className="stack">
-      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-        <div style={{ height: 220, background: `var(--surface-2) url(${assetUrl(hotel.imageUrl)}) center/cover` }} />
-        <div style={{ padding: '1.1rem 1.25rem' }} className="row between">
+      <div className="card" style={{ padding: 0, overflow: 'hidden', borderRadius: 'var(--radius-lg)', border: 'none', boxShadow: '0 4px 24px rgba(15,23,42,0.1)' }}>
+        <div style={{ height: 320, background: `var(--surface-2) url(${assetUrl(hotel.imageUrl)}) center/cover`, position: 'relative', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(15,23,42,0.5) 0%, transparent 60%)' }} />
+        </div>
+        <div style={{ padding: '1.25rem 1.5rem' }} className="row between">
           <div>
             <div className="row" style={{ gap: '0.5rem' }}>
-              <h1 style={{ margin: 0 }}>{hotel.name}</h1>
+              <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 600 }}>{hotel.name}</h1>
               {hotel.starRating && <span className="badge amber">{'★'.repeat(hotel.starRating)} hotel</span>}
               {hotel.isDemo && <DemoBadge title="Fictional demo property placed in a real neighbourhood" />}
             </div>
-            <div className="muted">📍 {hotel.address} · {hotel.neighbourhood}, {hotel.city}</div>
+            <div className="muted"><Icon name="location" /> {hotel.address} · {hotel.neighbourhood}, {hotel.city}</div>
             <div className="row" style={{ gap: '0.75rem', marginTop: 4 }}>
               <Stars value={hotel.avgRating} /><small>{hotel.reviewCount} reviews</small>
-              {hotel.greenScore && <span className="badge green">🌿 Green {Math.round(hotel.greenScore.score)}/100</span>}
+              {hotel.greenScore && <span className="badge green"><Icon name="leaf" /> Green {Math.round(hotel.greenScore.score)}/100</span>}
               <small>Check-in {hotel.checkInTime} · Check-out {hotel.checkOutTime} · Free cancellation up to {hotel.freeCancellationHours}h before</small>
             </div>
           </div>
           <div className="row">
-            <button type="button" className="btn secondary" onClick={toggleFav}>{isFav ? '❤️ Saved' : '🤍 Save'}</button>
-            <button type="button" className="btn" onClick={() => setTab('rooms')}>From {money(minPrice)} · Book</button>
+            <button type="button" className="btn secondary" onClick={toggleFav}>{isFav ? <><Icon name="heart"  filled /> Saved</> : <><Icon name="heart" /> Save</>}</button>
+            {active.data ? (
+              <div className="stack" style={{ alignItems: 'flex-end', gap: '0.35rem' }}>
+                <span className="badge amber">Already booked</span>
+                <small>Booking #{active.data.id} · {date(active.data.checkIn)} to {date(active.data.checkOut)}</small>
+                <Link to="/traveller/bookings" state={{ highlight: active.data.id }} className="btn sm">View my booking</Link>
+              </div>
+            ) : (
+              <button type="button" className="btn" onClick={() => setTab('rooms')}>From {money(minPrice)} · Book</button>
+            )}
           </div>
         </div>
       </div>
@@ -250,7 +270,7 @@ export default function HotelDetails() {
       <div className="grid grid-3">
         <div className="card span-2">
           <div className="card-header">
-            <h3>🌐 360° virtual tour</h3>
+            <h3><Icon name="globe" /> 360° virtual tour</h3>
             <div className="chips">{tours.map((t) => <button type="button" key={t.key} className={`chip ${activeTour && activeTour.key === t.key ? 'on' : ''}`} onClick={() => setTour(t.key)}>{t.label}</button>)}</div>
           </div>
           <PanoramaViewer src={activeTour && activeTour.url} caption={activeTour && `${hotel.name} · ${activeTour.label}`} isDemo={activeTour && activeTour.url.includes('/panoramas/demo-')} />
@@ -264,11 +284,11 @@ export default function HotelDetails() {
         </div>
       </div>
 
-      <Tabs active={tab} onChange={setTab} tabs={[{ id: 'rooms', label: '🛏️ Rooms & prices' }, { id: 'reviews', label: '💬 Reviews & AI analysis' }, { id: 'green', label: '🌿 Green score' }, { id: 'nearby', label: '📍 Nearby & map' }]} />
+      <Tabs active={tab} onChange={setTab} tabs={[{ id: 'rooms', label: <><Icon name="room" /> Rooms & prices</> }, { id: 'reviews', label: <><Icon name="reviews" /> Reviews & AI analysis</> }, { id: 'green', label: <><Icon name="leaf" /> Green score</> }, { id: 'nearby', label: <><Icon name="location" /> Nearby & map</> }]} />
       {tab === 'rooms' && (
         <div className="stack">
           <StayForm stay={stay} setStay={setStay} />
-          {hotel.rooms.length === 0 ? <p className="muted">No rooms listed yet.</p> : <Rooms hotel={hotel} stay={stay} />}
+          {hotel.rooms.length === 0 ? <p className="muted">No rooms listed yet.</p> : <Rooms hotel={hotel} stay={stay} activeBooking={active.data} />}
         </div>
       )}
       {tab === 'reviews' && <ReviewInsights hotel={hotel} />}

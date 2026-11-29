@@ -5,6 +5,7 @@ import Spinner from '../../components/Spinner';
 import { ErrorState } from '../../components/States';
 import { date, money } from '../../utils/format';
 import { useAuth } from '../../context/AuthContext';
+import Icon from '../../components/Icon';
 
 /**
  * Shown after a booking is saved. The email message depends on what the server reported:
@@ -40,9 +41,9 @@ export default function BookingConfirmed() {
 
   return (
     <div className="stack" style={{ maxWidth: 720, margin: '0 auto' }}>
-      <div className="card stack" style={{ textAlign: 'center', alignItems: 'center', padding: '2rem 1.5rem' }}>
-        <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'var(--green-50)', color: 'var(--green)', display: 'grid', placeItems: 'center', fontSize: '1.9rem' }} aria-hidden="true">✓</div>
-        <h1 style={{ marginBottom: 0 }}>Your booking is confirmed!</h1>
+      <div className="card stack" style={{ textAlign: 'center', alignItems: 'center', padding: '2.5rem 2rem', borderRadius: 'var(--radius-lg)', border: 'none', boxShadow: '0 4px 24px rgba(15,23,42,0.08)' }}>
+        <div style={{ width: 72, height: 72, borderRadius: '50%', background: 'var(--green-50)', color: 'var(--green)', display: 'grid', placeItems: 'center', fontSize: '2rem', border: '3px solid var(--green)', animation: 'confirmPop 0.5s cubic-bezier(0.16,1,0.3,1)' }} aria-hidden="true"><Icon name="check" /></div>
+        <h1 style={{ marginBottom: 0, fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: '1.6rem' }}>Your booking is confirmed!</h1>
         {emailSent === true && (
           <p className="muted" style={{ margin: 0 }}>A confirmation email has been sent to <b style={{ color: 'var(--navy)' }}>{user.email}</b>.</p>
         )}

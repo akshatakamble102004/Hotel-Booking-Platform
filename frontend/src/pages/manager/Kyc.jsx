@@ -8,6 +8,7 @@ import { date } from '../../utils/format';
 import Spinner from '../../components/Spinner';
 import { ErrorState } from '../../components/States';
 import { Field, PageHeader } from '../../components/ui';
+import Icon from '../../components/Icon';
 
 const MAX_MB = 5;
 const TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
@@ -98,7 +99,7 @@ export default function ManagerKyc() {
     <div className="stack" style={{ maxWidth: 860 }}>
       <PageHeader title="KYC verification" subtitle="An administrator must verify your identity and property before you can manage hotels." />
       {managerStatus === 'APPROVED' && (
-        <div className="notice success">✅ Your account is <b>approved</b>. All manager features are unlocked.{' '}
+        <div className="notice success"><Icon name="success" /> Your account is <b>approved</b>. All manager features are unlocked.{' '}
           <button type="button" className="btn sm" onClick={() => navigate('/manager/dashboard')}>Go to dashboard</button>
         </div>
       )}
@@ -111,11 +112,11 @@ export default function ManagerKyc() {
       )}
       {managerStatus === 'REJECTED' && !pending && (
         <div className="notice danger">
-          ❌ <b>Your KYC was rejected.</b>{requests[0] && requests[0].reviewReason ? <> Reason: <i>{requests[0].reviewReason}</i>.</> : null} Please correct the issue and resubmit below.
+          <Icon name="rejected" /> <b>Your KYC was rejected.</b>{requests[0] && requests[0].reviewReason ? <> Reason: <i>{requests[0].reviewReason}</i>.</> : null} Please correct the issue and resubmit below.
         </div>
       )}
       {managerStatus === 'PENDING' && !pending && (
-        <div className="notice">🪪 Submit your identification and property documents. An administrator must approve them before you can manage hotels.</div>
+        <div className="notice"><Icon name="kyc" /> Submit your identification and property documents. An administrator must approve them before you can manage hotels.</div>
       )}
 
       {requests.length > 0 && (

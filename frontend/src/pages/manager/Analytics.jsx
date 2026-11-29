@@ -9,6 +9,7 @@ import Spinner from '../../components/Spinner';
 import { ManagerError as ErrorState, MlUnavailable } from '../../components/States';
 import { Field, PageHeader, StatCard, Tabs } from '../../components/ui';
 import { HotelFilter } from './Dashboard';
+import Icon from '../../components/Icon';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -64,7 +65,7 @@ function CancellationTab({ hotelId }) {
         </ChartCard>
       </div>
       <div className="card">
-        <div className="card-header"><h3>🔮 Upcoming bookings: cancellation risk</h3>{d.upcomingRisk.available && <small>model: {d.upcomingRisk.data.model}</small>}</div>
+        <div className="card-header"><h3><Icon name="risk" /> Upcoming bookings: cancellation risk</h3>{d.upcomingRisk.available && <small>model: {d.upcomingRisk.data.model}</small>}</div>
         {!d.upcomingRisk.available ? <MlUnavailable message={d.upcomingRisk.message} /> : (
           <div className="table-wrap" style={{ maxHeight: 360, overflowY: 'auto' }}>
             <table>
@@ -77,7 +78,7 @@ function CancellationTab({ hotelId }) {
         )}
       </div>
       <form className="card" onSubmit={predict}>
-        <h3>🧮 Predict a booking's cancellation probability</h3>
+        <h3><Icon name="predict" /> Predict a booking's cancellation probability</h3>
         <small>Inputs use the Hotel Booking Demand (D1) schema the model was trained on; ADR in EUR.</small>
         <div className="grid grid-4" style={{ marginTop: '0.75rem' }}>
           <Field label="Hotel type"><select value={form.hotel} onChange={set('hotel')}><option>City Hotel</option><option>Resort Hotel</option></select></Field>
@@ -130,7 +131,7 @@ function AdrTab({ hotelId }) {
         </LineChart></ResponsiveContainer>
       </ChartCard>
       <form className="card" onSubmit={predict}>
-        <h3>🧮 Predict ADR for a booking profile</h3>
+        <h3><Icon name="predict" /> Predict ADR for a booking profile</h3>
         <small>Model trained on D1 (Portugal hotels, EUR).</small>
         <div className="grid grid-4" style={{ marginTop: '0.75rem' }}>
           <Field label="Hotel type"><select value={form.hotel} onChange={set('hotel')}><option>City Hotel</option><option>Resort Hotel</option></select></Field>
@@ -178,7 +179,7 @@ export default function Analytics() {
   return (
     <div className="stack">
       <PageHeader title="Analytics" subtitle="Platform booking data + ML models trained offline on the research datasets." actions={<HotelFilter value={hotelId} onChange={setHotelId} />} />
-      <Tabs active={tab} onChange={setTab} tabs={[{ id: 'cancellation', label: '❌ Cancellation' }, { id: 'adr', label: '💶 ADR' }, { id: 'demand', label: '📅 Demand forecast' }]} />
+      <Tabs active={tab} onChange={setTab} tabs={[{ id: 'cancellation', label: <><Icon name="cancel" /> Cancellation</> }, { id: 'adr', label: <><Icon name="currency" /> ADR</> }, { id: 'demand', label: <><Icon name="demand" /> Demand forecast</> }]} />
       {tab === 'cancellation' && <CancellationTab hotelId={hotelId} />}
       {tab === 'adr' && <AdrTab hotelId={hotelId} />}
       {tab === 'demand' && <DemandTab hotelId={hotelId} />}

@@ -2,11 +2,11 @@ import { cloneElement, isValidElement, useId } from 'react';
 
 /** Small presentational building blocks shared by all portals. */
 
-export function PageHeader({ title, subtitle, actions }) {
+export function PageHeader({ title, subtitle, actions, titleStyle }) {
   return (
     <div className="row between" style={{ marginBottom: '1.25rem' }}>
       <div>
-        <h1>{title}</h1>
+        <h1 style={titleStyle}>{title}</h1>
         {subtitle && <p className="muted" style={{ margin: 0 }}>{subtitle}</p>}
       </div>
       {actions && <div className="row">{actions}</div>}

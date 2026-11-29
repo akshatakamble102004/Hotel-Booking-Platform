@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { errorMessage, travellerApi } from '../services/api';
+import Icon from './Icon';
 
 const SUGGESTIONS = [
   'What rooms are available?',
@@ -39,10 +40,10 @@ export default function ChatWidget({ hotelId, floating = true }) {
   const panel = (
     <div className={`chat-window ${floating ? '' : 'page'}`}>
       <div className="chat-head">
-        <b>💬 StayWise assistant</b>
+        <b><Icon name="assistant" /> StayWise assistant</b>
         <div className="row" style={{ gap: '0.25rem' }}>
           <button type="button" className="btn ghost sm" onClick={() => setMessages([GREETING])}>Clear</button>
-          {floating && <button type="button" className="btn ghost sm" onClick={() => setOpen(false)} aria-label="Close chat">✕</button>}
+          {floating && <button type="button" className="btn ghost sm" onClick={() => setOpen(false)} aria-label="Close chat"><Icon name="close" /></button>}
         </div>
       </div>
       <div className="chat-body" ref={body} aria-live="polite">
@@ -66,7 +67,7 @@ export default function ChatWidget({ hotelId, floating = true }) {
   return (
     <>
       {open && panel}
-      <button type="button" className="chat-fab" onClick={() => setOpen((o) => !o)} aria-label="Open chat assistant">{open ? '✕' : '💬'}</button>
+      <button type="button" className="chat-fab" onClick={() => setOpen((o) => !o)} aria-label="Open chat assistant">{open ? <Icon name="close" /> : <Icon name="assistant" />}</button>
     </>
   );
 }

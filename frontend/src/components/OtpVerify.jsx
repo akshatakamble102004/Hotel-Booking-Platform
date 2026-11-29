@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { errorMessage } from '../services/api';
+import Icon from './Icon';
 
 /** ak******@gmail.com — enough to recognise the address without showing all of it. */
 export function maskEmail(email) {
@@ -112,7 +113,7 @@ export default function OtpVerify({
 
   return (
     <form className="stack otp" onSubmit={submit} noValidate>
-      <div className="otp-icon" aria-hidden="true">✉</div>
+      <div className="otp-icon" aria-hidden="true"><Icon name="mail" /></div>
       <div>
         <h2 style={{ marginBottom: '0.35rem' }}>{title}</h2>
         <p className="muted" style={{ margin: 0 }}>We&apos;ve sent a 6-digit verification code to</p>

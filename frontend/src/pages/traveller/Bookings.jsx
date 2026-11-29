@@ -7,7 +7,7 @@ import { date, money } from '../../utils/format';
 import { ConfirmDialog } from '../../components/Modal';
 import Spinner from '../../components/Spinner';
 import { EmptyState, ErrorState } from '../../components/States';
-import { PageHeader } from '../../components/ui';
+import Icon from '../../components/Icon';
 
 const STATUS_TONE = { CONFIRMED: 'teal', CANCELLED: 'red', COMPLETED: '' };
 
@@ -37,14 +37,20 @@ export default function Bookings() {
 
   return (
     <div className="stack">
-      <PageHeader title="My bookings" actions={(
-        <select value={status} onChange={(e) => { setPage(1); setStatus(e.target.value); }} aria-label="Status filter" style={{ width: 'auto' }}>
-          <option value="">All statuses</option><option value="CONFIRMED">Confirmed</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option>
-        </select>
-      )} />
+      <div className="page-hero">
+        <div className="row between" style={{ alignItems: 'flex-start' }}>
+          <div>
+            <p className="section-label" style={{ color: 'var(--gold-300)' }}>Manage</p>
+            <h1>My bookings</h1>
+          </div>
+          <select value={status} onChange={(e) => { setPage(1); setStatus(e.target.value); }} aria-label="Status filter" style={{ width: 'auto', background: 'rgba(255,255,255,0.1)', color: '#fff', borderColor: 'rgba(255,255,255,0.2)', borderRadius: 10 }}>
+            <option value="">All statuses</option><option value="CONFIRMED">Confirmed</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option>
+          </select>
+        </div>
+      </div>
       {state.loading && !state.data && <Spinner />}
       {state.error && <ErrorState message={state.error} onRetry={state.reload} />}
-      {state.data && (state.data.items.length === 0 ? <EmptyState icon="🧳" title="No bookings found"><Link to="/traveller/hotels">Find a hotel</Link></EmptyState> : (
+      {state.data && (state.data.items.length === 0 ? <EmptyState icon={<Icon name="luggage" />} title="No bookings found"><Link to="/traveller/hotels">Find a hotel</Link></EmptyState> : (
         <div className="card table-wrap">
           <table>
             <thead><tr><th>#</th><th>Hotel</th><th>Room</th><th>Dates</th><th>Guests</th><th>Total</th><th>Status</th><th /></tr></thead>

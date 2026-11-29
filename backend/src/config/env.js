@@ -50,6 +50,8 @@ const env = {
   maxUploadBytes: int('MAX_UPLOAD_MB', 5) * 1024 * 1024,
   expiryAlertDays: int('EXPIRY_ALERT_DAYS', 14),
   enableExternalApis: process.env.ENABLE_EXTERNAL_APIS === 'true',
+  // Live OpenStreetMap nearby places. Separate from the other external APIs so each can be switched on alone.
+  enableOsmPlaces: (process.env.ENABLE_OSM_PLACES || process.env.ENABLE_EXTERNAL_APIS) === 'true',
   overpassUrl: process.env.OPENSTREETMAP_URL || 'https://overpass-api.de/api/interpreter',
   weatherUrl: process.env.WEATHER_API_URL || 'https://api.open-meteo.com/v1/forecast',
   holidayUrl: process.env.HOLIDAY_API_URL || 'https://date.nager.at/api/v3/PublicHolidays',

@@ -4,6 +4,7 @@ import { date, money } from '../utils/format';
 import Spinner from './Spinner';
 import { DemoBadge, EmptyState, ErrorState } from './States';
 import { StatCard } from './ui';
+import Icon from './Icon';
 
 const STATUS_TONE = { CONFIRMED: 'teal', CANCELLED: 'red', COMPLETED: 'green' };
 
@@ -46,7 +47,7 @@ export default function BookingTable({ load, actions, hotelFilter, extraFilters 
       </div>
       {state.loading && !d && <Spinner label="Loading bookings…" />}
       {state.error && <ErrorState message={state.error} onRetry={state.reload} />}
-      {d && (d.items.length === 0 ? <EmptyState icon="📅" title="No bookings match these filters" /> : (
+      {d && (d.items.length === 0 ? <EmptyState icon={<Icon name="bookings" />} title="No bookings match these filters" /> : (
         <div className="card table-wrap" style={{ opacity: state.loading ? 0.6 : 1 }}>
           <table>
             <thead><tr><th>#</th><th>Guest</th><th>Hotel · room</th><th>Stay</th><th>Guests</th><th>Total</th><th>Channel</th><th>Status</th><th /></tr></thead>

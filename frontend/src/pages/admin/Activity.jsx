@@ -4,6 +4,7 @@ import { adminApi } from '../../services/api';
 import Spinner from '../../components/Spinner';
 import { EmptyState, ErrorState } from '../../components/States';
 import { PageHeader } from '../../components/ui';
+import Icon from '../../components/Icon';
 
 const TONE = (action) => (/REJECTED|SUSPENDED|HIDDEN|CANCELLED|DELETED/.test(action) ? 'red' : /APPROVED|CREATED|REACTIVATED|RESTORED|COMPLETED/.test(action) ? 'green' : 'blue');
 const label = (a) => a.toLowerCase().replace(/_/g, ' ');
@@ -24,7 +25,7 @@ export default function AdminActivity() {
       )} />
       {state.loading && !d && <Spinner />}
       {state.error && <ErrorState message={state.error} onRetry={state.reload} />}
-      {d && (d.items.length === 0 ? <EmptyState icon="🧾" title="No activity recorded yet">Registrations, KYC decisions, hotel changes and bookings will appear here.</EmptyState> : (
+      {d && (d.items.length === 0 ? <EmptyState icon={<Icon name="activity" />} title="No activity recorded yet">Registrations, KYC decisions, hotel changes and bookings will appear here.</EmptyState> : (
         <div className="card table-wrap">
           <table>
             <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>

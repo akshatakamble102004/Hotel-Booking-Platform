@@ -6,7 +6,7 @@ import { date, money } from '../../utils/format';
 import PricingBreakdown from '../../components/PricingBreakdown';
 import Spinner from '../../components/Spinner';
 import { EmptyState, ErrorState } from '../../components/States';
-import { PageHeader } from '../../components/ui';
+import Icon from '../../components/Icon';
 
 /**
  * Booking confirmation. Uses the quote passed from the hotel page, or re-quotes from
@@ -57,11 +57,15 @@ export default function Booking() {
 
   if (loading) return <Spinner label="Preparing your quote…" />;
   if (error) return <ErrorState message={error} onRetry={() => requote()} />;
-  if (!quote) return <EmptyState icon="🛏️" title="Nothing to book yet"><Link to="/traveller/hotels">Choose a hotel and room first</Link></EmptyState>;
+  if (!quote) return <EmptyState icon={<Icon name="room" />} title="Nothing to book yet"><Link to="/traveller/hotels">Choose a hotel and room first</Link></EmptyState>;
 
   return (
     <div className="stack" style={{ maxWidth: 820 }}>
-      <PageHeader title="Confirm your booking" subtitle="Review the dynamic price before confirming." />
+      <div className="page-hero">
+        <p className="section-label" style={{ color: 'var(--gold-300)' }}>Checkout</p>
+        <h1>Confirm your booking</h1>
+        <p>Review the dynamic price before confirming.</p>
+      </div>
       <div className="card">
         <h2>{quote.hotelName}</h2>
         <dl className="kv">
@@ -71,7 +75,7 @@ export default function Booking() {
         </dl>
       </div>
       <div className="card">
-        <h3>💹 Price breakdown</h3>
+        <h3><Icon name="receipt" /> Price breakdown</h3>
         {quote.available ? <PricingBreakdown quote={quote} /> : <div className="notice danger">This room is sold out for these dates.</div>}
       </div>
       {conflict && (

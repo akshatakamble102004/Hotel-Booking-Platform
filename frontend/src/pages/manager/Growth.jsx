@@ -5,6 +5,7 @@ import ChartCard, { CHART_COLORS } from '../../components/ChartCard';
 import Spinner from '../../components/Spinner';
 import { EmptyState, ErrorState } from '../../components/States';
 import { PageHeader } from '../../components/ui';
+import Icon from '../../components/Icon';
 
 const TONE = { High: 'green', Medium: 'amber', Low: 'red' };
 
@@ -13,7 +14,7 @@ export default function Growth() {
   if (state.loading && !state.data) return <Spinner />;
   if (state.error) return <ErrorState message={state.error} onRetry={state.reload} />;
   const { period, items } = state.data;
-  if (!items.length) return <EmptyState icon="🗺️" title="No growth forecasts yet">Start the ML service and run <code>npm run jobs:refresh</code> in the backend.</EmptyState>;
+  if (!items.length) return <EmptyState icon={<Icon name="map" />} title="No growth forecasts yet">Start the ML service and run <code>npm run jobs:refresh</code> in the backend.</EmptyState>;
   const top = items.slice(0, 15).map((r) => ({ name: r.neighbourhood, growth: Math.round(r.predictedGrowth * 1000) / 10, label: r.growthLabel }));
 
   return (

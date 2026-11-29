@@ -4,9 +4,10 @@ import { useAuth } from '../../context/AuthContext';
 import useApi from '../../hooks/useApi';
 import { errorMessage, travellerApi } from '../../services/api';
 import { ASPECTS, FACILITIES, INTERESTS, ROOM_TYPES } from '../../utils/format';
-import { ChipSelect, Field, PageHeader } from '../../components/ui';
+import { ChipSelect, Field } from '../../components/ui';
 import Spinner from '../../components/Spinner';
 import { ErrorState } from '../../components/States';
+import Icon from '../../components/Icon';
 
 const EMPTY = { budgetMin: '', budgetMax: '', preferredArea: '', roomType: '', facilities: [], interests: [], aspectWeights: {}, travellers: 2, tripDuration: 3 };
 
@@ -56,14 +57,23 @@ export default function Profile() {
 
   return (
     <form className="stack" onSubmit={save}>
-      <PageHeader title="Profile & travel preferences" subtitle="Used by the hybrid recommender and the trip planner." actions={<button type="submit" className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save preferences'}</button>} />
+      <div className="page-hero">
+        <div className="row between" style={{ alignItems: 'flex-start' }}>
+          <div>
+            <p className="section-label" style={{ color: 'var(--gold-300)' }}>Settings</p>
+            <h1>Travel preferences</h1>
+            <p>Used by the hybrid recommender and the trip planner.</p>
+          </div>
+          <button type="submit" className="btn accent" disabled={busy}>{busy ? 'Saving…' : 'Save preferences'}</button>
+        </div>
+      </div>
       <div className="card">
-        <h3>👤 Account</h3>
+        <h3><Icon name="user" /> Account</h3>
         <dl className="kv"><dt>Name</dt><dd>{user.name}</dd><dt>Email</dt><dd>{user.email}</dd><dt>Member since</dt><dd>{new Date(user.createdAt).toLocaleDateString()}</dd></dl>
       </div>
       <div className="grid grid-2">
         <div className="card form-grid">
-          <h3 className="full">💰 Budget & stay</h3>
+          <h3 className="full"><Icon name="budget" /> Budget & stay</h3>
           <Field label="Min budget / night (₹)" error={errors.budgetMin}><input type="number" min="0" value={form.budgetMin} onChange={set('budgetMin')} /></Field>
           <Field label="Max budget / night (₹)" error={errors.budgetMax}><input type="number" min="0" value={form.budgetMax} onChange={set('budgetMax')} /></Field>
           <Field label="Preferred area"><input value={form.preferredArea} onChange={set('preferredArea')} placeholder="e.g. Watthana, Bang Rak" /></Field>
@@ -74,7 +84,7 @@ export default function Profile() {
           <Field label="Preferred trip duration (days)"><input type="number" min="1" max="60" value={form.tripDuration} onChange={set('tripDuration')} /></Field>
         </div>
         <div className="card">
-          <h3>⭐ What matters most to you?</h3>
+          <h3><Icon name="star" /> What matters most to you?</h3>
           <small>Importance of each review aspect (0 = ignore, 5 = essential).</small>
           <div className="stack" style={{ gap: '0.6rem', marginTop: '0.75rem' }}>
             {ASPECTS.map((a) => (
@@ -88,8 +98,8 @@ export default function Profile() {
           </div>
         </div>
       </div>
-      <div className="card"><h3>🏊 Facilities</h3><ChipSelect options={FACILITIES} value={form.facilities} onChange={(facilities) => setForm({ ...form, facilities })} /></div>
-      <div className="card"><h3>🎯 Travel interests</h3><ChipSelect options={INTERESTS} value={form.interests} onChange={(interests) => setForm({ ...form, interests })} /></div>
+      <div className="card"><h3><Icon name="waves" /> Facilities</h3><ChipSelect options={FACILITIES} value={form.facilities} onChange={(facilities) => setForm({ ...form, facilities })} /></div>
+      <div className="card"><h3><Icon name="target" /> Travel interests</h3><ChipSelect options={INTERESTS} value={form.interests} onChange={(interests) => setForm({ ...form, interests })} /></div>
     </form>
   );
 }

@@ -7,6 +7,7 @@ import Modal from '../../components/Modal';
 import Spinner from '../../components/Spinner';
 import { EmptyState, ErrorState } from '../../components/States';
 import { Field, PageHeader, Tabs } from '../../components/ui';
+import Icon from '../../components/Icon';
 
 /** Loads a private KYC document through the authenticated API and shows it from a blob URL. */
 function DocumentViewer({ request, which }) {
@@ -69,7 +70,7 @@ function ReviewModal({ request, onClose, onDone }) {
           ) : <div className="notice">Reviewed {date(request.reviewedAt)}{request.reviewer ? ` by ${request.reviewer.name}` : ''}{request.reviewReason ? `: ${request.reviewReason}` : ''}</div>}
         </div>
         <div className="span-2">
-          <Tabs active={doc} onChange={setDoc} tabs={[{ id: 'id', label: '🪪 Identification' }, { id: 'property', label: '🏠 Property document' }]} />
+          <Tabs active={doc} onChange={setDoc} tabs={[{ id: 'id', label: <><Icon name="kyc" /> Identification</> }, { id: 'property', label: <><Icon name="home" /> Property document</> }]} />
           <DocumentViewer request={request} which={doc} />
         </div>
       </div>
@@ -88,7 +89,7 @@ export default function AdminKyc() {
       <Tabs active={status} onChange={setStatus} tabs={['PENDING', 'APPROVED', 'REJECTED', 'ALL'].map((s) => ({ id: s, label: s.charAt(0) + s.slice(1).toLowerCase() }))} />
       {state.loading && !state.data && <Spinner />}
       {state.error && <ErrorState message={state.error} onRetry={state.reload} />}
-      {state.data && (state.data.length === 0 ? <EmptyState icon="✅" title={`No ${status.toLowerCase()} requests`} /> : (
+      {state.data && (state.data.length === 0 ? <EmptyState icon={<Icon name="success" />} title={`No ${status.toLowerCase()} requests`} /> : (
         <div className="card table-wrap">
           <table>
             <thead><tr><th>Submitted</th><th>Manager</th><th>Business</th><th>Address</th><th>Status</th><th /></tr></thead>

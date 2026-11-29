@@ -5,9 +5,10 @@ import { errorMessage, hotelApi, travellerApi } from '../../services/api';
 import { INTERESTS, date, isoDay, money } from '../../utils/format';
 import MapView from '../../components/MapView';
 import Spinner from '../../components/Spinner';
-import { ChipSelect, Field, PageHeader } from '../../components/ui';
+import { ChipSelect, Field } from '../../components/ui';
+import Icon from '../../components/Icon';
 
-const SLOT_ICON = { Breakfast: '☕', 'Morning visit': '🏛️', Lunch: '🍜', Afternoon: '🛍️', Dinner: '🍽️', 'Evening activity': '🌙' };
+const SLOT_ICON = { Breakfast: 'breakfast', 'Morning visit': 'museum', Lunch: 'restaurant', Afternoon: 'shopping', Dinner: 'restaurant', 'Evening activity': 'evening' };
 
 export default function Planner() {
   const hotels = useApi(() => hotelApi.list({ pageSize: 50, sort: 'rating' }), []);
@@ -36,7 +37,11 @@ export default function Planner() {
   const allPlaces = plan ? plan.plan.flatMap((d) => d.items.map((i) => ({ ...i.place, day: d.day, slot: i.slot }))) : [];
   return (
     <div className="stack">
-      <PageHeader title="Trip planner" subtitle="Day-by-day itinerary from nearby places, your interests, budget, weather and public holidays." />
+      <div className="page-hero">
+        <p className="section-label" style={{ color: 'var(--gold-300)' }}>Explore</p>
+        <h1>Trip planner</h1>
+        <p>Day-by-day itinerary from nearby places, your interests, budget, weather and public holidays.</p>
+      </div>
       <form className="card form-grid" onSubmit={submit}>
         <Field label="Plan around" className="full">
           <div className="chips">
@@ -57,7 +62,7 @@ export default function Planner() {
         <Field label="Total budget (₹)" help="Includes the hotel's cheapest room when a hotel is selected."><input type="number" min="0" value={form.budget} onChange={set('budget')} required /></Field>
         <Field label="Travellers"><input type="number" min="1" max="20" value={form.travellers} onChange={set('travellers')} /></Field>
         <Field label="Interests & preferred activities" className="full"><ChipSelect options={INTERESTS} value={form.interests} onChange={(interests) => setForm({ ...form, interests })} /></Field>
-        <div className="full"><button type="submit" className="btn" disabled={busy}>{busy ? 'Planning…' : '🗺️ Generate itinerary'}</button></div>
+        <div className="full"><button type="submit" className="btn" disabled={busy}>{busy ? 'Planning…' : <><Icon name="map" /> Generate itinerary</>}</button></div>
       </form>
 
       {busy && <Spinner label="Building your itinerary…" />}
@@ -70,20 +75,20 @@ export default function Planner() {
             <div className="card stat"><span className="label">Activities & food</span><span className="value">{money(plan.estimatedActivitiesCost)}</span></div>
             <div className={`card stat ${plan.withinBudget ? 'good' : 'danger'}`}><span className="label">Estimated total</span><span className="value">{money(plan.estimatedTotal)}</span><span className="hint">{plan.withinBudget ? 'Within budget' : 'Over budget'}</span></div>
           </div>
-          {plan.notes.length > 0 && <div className="notice warn">{plan.notes.map((n) => <div key={n}>⚠️ {n}</div>)}</div>}
+          {plan.notes.length > 0 && <div className="notice warn">{plan.notes.map((n) => <div key={n}><Icon name="warning" /> {n}</div>)}</div>}
           <div className="grid grid-2">
             <div className="stack">
               {plan.plan.map((d) => (
                 <div key={d.day} className="card">
                   <div className="card-header">
                     <h3>Day {d.day} · {date(d.date)}</h3>
-                    <span className={`badge ${d.weather.rainy ? 'blue' : 'amber'}`} title={d.weather.source}>{d.weather.rainy ? '🌧️' : '☀️'} {d.weather.summary} · {Math.round(d.weather.minTempC)}–{Math.round(d.weather.maxTempC)}°C · {d.weather.rainProbability}% rain</span>
+                    <span className={`badge ${d.weather.rainy ? 'blue' : 'amber'}`} title={d.weather.source}>{d.weather.rainy ? <Icon name="rain" /> : <Icon name="sun" />} {d.weather.summary} · {Math.round(d.weather.minTempC)}–{Math.round(d.weather.maxTempC)}°C · {d.weather.rainProbability}% rain</span>
                   </div>
-                  {d.holiday && <div className="notice warn" style={{ marginBottom: '0.5rem' }}>🎉 Public holiday: {d.holiday}</div>}
+                  {d.holiday && <div className="notice warn" style={{ marginBottom: '0.5rem' }}><Icon name="holiday" /> Public holiday: {d.holiday}</div>}
                   <div className="timeline">
                     {d.items.map((i) => (
                       <div key={i.slot} className="timeline-item">
-                        <div className="row between"><b>{SLOT_ICON[i.slot]} {i.time} · {i.slot}</b><small className="mono">{i.estimatedCostPerPerson ? `~${money(i.estimatedCostPerPerson)} pp` : 'free'}</small></div>
+                        <div className="row between"><b><Icon name={SLOT_ICON[i.slot]} /> {i.time} · {i.slot}</b><small className="mono">{i.estimatedCostPerPerson ? `~${money(i.estimatedCostPerPerson)} pp` : 'free'}</small></div>
                         <div>{i.place.name} <small>· {i.distanceFromPreviousKm} km · {i.reason}</small></div>
                       </div>
                     ))}

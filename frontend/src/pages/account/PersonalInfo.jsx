@@ -11,6 +11,7 @@ import PhoneInput from '../../components/PhoneInput';
 import OtpVerify from '../../components/OtpVerify';
 import { COUNTRIES, GENDERS, INDIAN_STATES, countryName, joinPhone, phoneError, splitPhone } from '../../utils/geo';
 import { date } from '../../utils/format';
+import Icon from '../../components/Icon';
 
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const PHOTO_MAX_MB = 2;
@@ -155,7 +156,7 @@ function EmailRow({ info, editing, setEditing, onChanged }) {
       title="Email address"
       description="This is the email address you use to sign in. It's also where we send your booking confirmations."
       value={info.email}
-      badge={info.emailVerified ? <span className="badge green">✓ Verified</span> : <span className="badge amber">Not verified</span>}
+      badge={info.emailVerified ? <span className="badge green"><Icon name="check" /> Verified</span> : <span className="badge amber">Not verified</span>}
       editing={editing}
       onEdit={() => setEditing('email')}
       onCancel={close}

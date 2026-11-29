@@ -1,17 +1,18 @@
 import { Link } from 'react-router-dom';
 import Spinner from './Spinner';
+import Icon from './Icon';
 
 export function ErrorState({ message, onRetry }) {
   return (
     <div className="state error" role="alert">
-      <div className="icon">⚠️</div>
+      <div className="icon"><Icon name="warning" /></div>
       <p>{message || 'Something went wrong.'}</p>
       {onRetry && <button type="button" className="btn secondary sm" onClick={onRetry}>Try again</button>}
     </div>
   );
 }
 
-export function EmptyState({ icon = '🗂️', title, children }) {
+export function EmptyState({ icon = <Icon name="empty" />, title, children }) {
   return (
     <div className="state">
       <div className="icon">{icon}</div>
@@ -34,14 +35,14 @@ export function DemoBadge({ title = 'Seeded demo data, not real-world data' }) {
 }
 
 export function MlUnavailable({ message }) {
-  return <div className="notice warn">🤖 {message || 'The ML service is unavailable, so this prediction cannot be shown right now.'}</div>;
+  return <div className="notice warn"><Icon name="ml" /> {message || 'The ML service is unavailable, so this prediction cannot be shown right now.'}</div>;
 }
 
 /** Analytics endpoints answer 404 "Add a hotel first" for managers with no hotels yet. */
 export function ManagerError({ message, onRetry }) {
   if (message && message.startsWith('Add a hotel first')) {
     return (
-      <EmptyState icon="🏨" title="No hotels yet">
+      <EmptyState icon={<Icon name="hotel" />} title="No hotels yet">
         Analytics appear once you have a hotel with bookings. <Link to="/manager/hotels">Add your first hotel</Link>
       </EmptyState>
     );

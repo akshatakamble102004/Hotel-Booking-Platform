@@ -1,5 +1,5 @@
 const { QueryTypes, Transaction } = require('sequelize');
-const { sequelize, Booking, BookingNight, Room, Hotel } = require('../models');
+const { sequelize, Booking, BookingNight, Room, Hotel, User } = require('../models');
 const AppError = require('../utils/AppError');
 const { nightsBetween, today } = require('../utils/dates');
 const pricingService = require('./pricingService');
@@ -18,6 +18,36 @@ const bookingNotifications = require('./bookingNotifications');
  * A competing transaction for the same nights blocks at step 2 until this one finishes and
  * then sees the decremented inventory. The CHECK (units_available >= 0) is a final safeguard.
  */
+/**
+ * A traveller may hold only one active booking per hotel. The bookings table allows only
+ * CONFIRMED, CANCELLED and COMPLETED (migration 001), so CONFIRMED is the active status.
+ * CANCELLED and COMPLETED release the hotel for a new booking.
+ */
+const ACTIVE_BOOKING_STATUSES = ['CONFIRMED'];
+
+const activeBookingInclude = (hotelId) => [{
+  model: Room, as: 'room', attributes: ['id', 'roomType', 'hotelId'], required: true, where: { hotelId },
+}];
+
+function describeActive(b) {
+  return { id: b.id, checkIn: b.checkIn, checkOut: b.checkOut, status: b.status, roomType: b.room ? b.room.roomType : null };
+}
+
+/** The traveller's active booking at a hotel, or null. Used by the hotel page and by the booking check. */
+async function findActiveBookingAtHotel(userId, hotelId, transaction) {
+  const b = await Booking.findOne({
+    where: { userId, status: ACTIVE_BOOKING_STATUSES },
+    include: activeBookingInclude(hotelId),
+    order: [['checkIn', 'ASC']],
+    transaction,
+  });
+  return b ? describeActive(b) : null;
+}
+
+async function activeBookingForHotelPage(user, hotelId) {
+  return findActiveBookingAtHotel(user.id, hotelId);
+}
+
 async function createBooking(user, { quoteToken, channel = 'Direct' }) {
   const q = pricingService.verifyQuoteToken(quoteToken, user.id);
   if (q.checkIn < today()) throw AppError.badRequest('Check-in date cannot be in the past');
@@ -27,6 +57,19 @@ async function createBooking(user, { quoteToken, channel = 'Direct' }) {
   const booking = await sequelize.transaction(
     { isolationLevel: Transaction.ISOLATION_LEVELS.READ_COMMITTED },
     async (t) => {
+      // Serialises this traveller's booking requests, so two simultaneous requests cannot both pass the check below.
+      await User.findByPk(user.id, { transaction: t, lock: t.LOCK.UPDATE });
+
+      // One active booking per traveller per hotel. The hotel comes from the signed quote, never from the request body.
+      const room = await Room.findByPk(q.roomId, { attributes: ['hotelId'], transaction: t });
+      const active = await findActiveBookingAtHotel(user.id, room.hotelId, t);
+      if (active) {
+        const err = AppError.conflict('You already have an active booking at this hotel. You can book again after it is completed or cancelled.');
+        err.code = 'ACTIVE_BOOKING_EXISTS';
+        err.extra = { activeBooking: active };
+        throw err;
+      }
+
       const rows = await sequelize.query(
         `SELECT id, date, units_available FROM room_calendar
          WHERE room_id = :roomId AND date >= :checkIn AND date < :checkOut
@@ -150,4 +193,4 @@ async function markCancelled(booking, { cancelledBy, reason }, t) {
   await booking.save({ transaction: t });
 }
 
-module.exports = { createBooking, listBookingsForUser, getBookingForUser, cancelBooking, canCancel, markCancelled };
+module.exports = { createBooking, listBookingsForUser, getBookingForUser, cancelBooking, canCancel, markCancelled, activeBookingForHotelPage, ACTIVE_BOOKING_STATUSES };

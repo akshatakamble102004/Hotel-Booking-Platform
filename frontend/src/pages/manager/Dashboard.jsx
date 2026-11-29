@@ -8,6 +8,7 @@ import ChartCard, { CHART_COLORS } from '../../components/ChartCard';
 import Spinner from '../../components/Spinner';
 import { ManagerError as ErrorState, MlUnavailable } from '../../components/States';
 import { PageHeader, StatCard } from '../../components/ui';
+import Icon from '../../components/Icon';
 
 export function HotelFilter({ value, onChange }) {
   const hotels = useApi(() => managerApi.hotels.list(), []);
@@ -72,8 +73,8 @@ export default function ManagerDashboard() {
             </div>
             {inventoryAlerts.messages.length > 0 && (
               <div className="card">
-                <h3>⚠️ Inventory alerts</h3>
-                <div className="chips">{inventoryAlerts.messages.map((m) => <span key={m.id} className={`badge ${m.text.startsWith('Expired') ? 'red' : 'amber'}`}>{m.scope === 'RESTAURANT' ? '🍽️' : '📦'} {m.text}</span>)}</div>
+                <h3><Icon name="warning" /> Inventory alerts</h3>
+                <div className="chips">{inventoryAlerts.messages.map((m) => <span key={m.id} className={`badge ${m.text.startsWith('Expired') ? 'red' : 'amber'}`}>{m.scope === 'RESTAURANT' ? <Icon name="restaurant" /> : <Icon name="inventory" />} {m.text}</span>)}</div>
               </div>
             )}
           </>

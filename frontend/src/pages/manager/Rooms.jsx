@@ -9,6 +9,7 @@ import Spinner from '../../components/Spinner';
 import { EmptyState, ErrorState } from '../../components/States';
 import { Field, PageHeader } from '../../components/ui';
 import { HotelFilter } from './Dashboard';
+import Icon from '../../components/Icon';
 
 function RoomForm({ initial, hotels, onClose, onSaved }) {
   const [form, setForm] = useState({ hotelId: initial.hotelId || (hotels[0] && hotels[0].id) || '', roomType: 'Standard Room', description: '', capacity: 2, basePrice: 3000, totalUnits: 5, amenities: [], ...initial });
@@ -141,7 +142,7 @@ export default function ManagerRooms() {
       )} />
       {state.loading && !state.data && <Spinner />}
       {state.error && <ErrorState message={state.error} onRetry={state.reload} />}
-      {state.data && (state.data.length === 0 ? <EmptyState icon="🛏️" title="No rooms yet">Add a room type to start taking bookings.</EmptyState> : (
+      {state.data && (state.data.length === 0 ? <EmptyState icon={<Icon name="room" />} title="No rooms yet">Add a room type to start taking bookings.</EmptyState> : (
         <div className="card table-wrap">
           <table>
             <thead><tr><th>Hotel</th><th>Room type</th><th>Capacity</th><th>Units</th><th>Base price</th><th>Amenities</th><th /></tr></thead>

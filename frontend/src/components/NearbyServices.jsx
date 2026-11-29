@@ -5,6 +5,7 @@ import { POI_CATEGORIES } from '../utils/format';
 import MapView, { MAP_COLORS } from './MapView';
 import Spinner from './Spinner';
 import { DemoBadge, EmptyState, ErrorState } from './States';
+import Icon from './Icon';
 
 export default function NearbyServices({ hotelId, compact = false }) {
   const [category, setCategory] = useState('all');
@@ -15,7 +16,7 @@ export default function NearbyServices({ hotelId, compact = false }) {
   return (
     <div className="card">
       <div className="card-header">
-        <h3>📍 Nearby services</h3>
+        <h3><Icon name="location" /> Nearby services</h3>
         <div className="row" style={{ gap: '0.5rem' }}>
           <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category" style={{ width: 'auto' }}>
             {Object.entries(POI_CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -43,7 +44,7 @@ export default function NearbyServices({ hotelId, compact = false }) {
               <small>{data.items.length} place{data.items.length === 1 ? '' : 's'} within {radius} km</small>
               {data.items.some((p) => p.source === 'demo') ? <DemoBadge title="Seeded demo places. Enable ENABLE_EXTERNAL_APIS for live OpenStreetMap data." /> : <span className="badge teal">OpenStreetMap</span>}
             </div>
-            {data.items.length === 0 ? <EmptyState icon="🔎" title="Nothing found">Try a larger radius or another category.</EmptyState> : (
+            {data.items.length === 0 ? <EmptyState icon={<Icon name="noResults" />} title="Nothing found">Try a larger radius or another category.</EmptyState> : (
               <table>
                 <tbody>
                   {data.items.map((p) => (

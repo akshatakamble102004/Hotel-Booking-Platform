@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Avatar from './Avatar';
+import Icon from './Icon';
 
 /**
  * Profile icon + dropdown (My Profile, Personal Information, Change Password, Logout).
@@ -24,9 +25,9 @@ export default function ProfileMenu({ base, myProfilePath }) {
 
   const shown = user.displayName || user.name.split(' ')[0];
   const items = [
-    [myProfilePath || `${base}/profile`, '👤', 'My Profile'],
-    [`${base}/personal-info`, '🪪', 'Personal Information'],
-    [`${base}/change-password`, '🔒', 'Change Password'],
+    [myProfilePath || `${base}/profile`, 'profile', 'My Profile'],
+    [`${base}/personal-info`, 'user', 'Personal Information'],
+    [`${base}/change-password`, 'lock', 'Change Password'],
   ];
 
   return (
@@ -46,10 +47,10 @@ export default function ProfileMenu({ base, myProfilePath }) {
             </div>
           </div>
           {items.map(([to, icon, label]) => (
-            <Link key={label} to={to} role="menuitem" onClick={() => setOpen(false)}><span aria-hidden="true">{icon}</span>{label}</Link>
+            <Link key={label} to={to} role="menuitem" onClick={() => setOpen(false)}><span aria-hidden="true"><Icon name={icon} /></span>{label}</Link>
           ))}
           <button type="button" role="menuitem" className="danger" onClick={() => { setOpen(false); logout(); navigate('/login'); }}>
-            <span aria-hidden="true">↪</span>Logout
+            <span aria-hidden="true"><Icon name="logout" /></span>Logout
           </button>
         </div>
       )}

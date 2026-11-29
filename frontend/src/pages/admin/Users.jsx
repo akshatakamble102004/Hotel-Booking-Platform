@@ -9,6 +9,7 @@ import { ConfirmDialog } from '../../components/Modal';
 import Spinner from '../../components/Spinner';
 import { DemoBadge, EmptyState, ErrorState } from '../../components/States';
 import { PageHeader, StatCard, Tabs } from '../../components/ui';
+import Icon from '../../components/Icon';
 
 const KYC_TONE = { APPROVED: 'green', PENDING: 'amber', REJECTED: 'red' };
 
@@ -39,7 +40,7 @@ function AllUsers({ onToggle }) {
       </div>
       {state.loading && !d && <Spinner />}
       {state.error && <ErrorState message={state.error} onRetry={state.reload} />}
-      {d && (d.items.length === 0 ? <EmptyState icon="👥" title="No users match" /> : (
+      {d && (d.items.length === 0 ? <EmptyState icon={<Icon name="users" />} title="No users match" /> : (
         <div className="card table-wrap">
           <table>
             <thead><tr><th>#</th><th>Name</th><th>Role</th><th>KYC</th><th>Bookings</th><th>Registered</th><th>Account</th><th /></tr></thead>
@@ -82,7 +83,7 @@ function Managers({ onToggle }) {
       </div>
       {state.loading && !state.data && <Spinner />}
       {state.error && <ErrorState message={state.error} onRetry={state.reload} />}
-      {state.data && (state.data.length === 0 ? <EmptyState icon="🏨" title="No managers match" /> : (
+      {state.data && (state.data.length === 0 ? <EmptyState icon={<Icon name="hotel" />} title="No managers match" /> : (
         <div className="card table-wrap">
           <table>
             <thead><tr><th>Manager</th><th>KYC status</th><th>Latest application</th><th>Hotels</th><th>Room types</th><th>Account</th><th /></tr></thead>
@@ -134,7 +135,7 @@ export default function AdminUsers() {
   return (
     <div className="stack">
       <PageHeader title="Users & managers" subtitle="Every registered account, from PostgreSQL. Suspended accounts are signed out and cannot log in." />
-      <Tabs active={tab} onChange={setTab} tabs={[{ id: 'users', label: '👥 All users' }, { id: 'managers', label: '🏨 Managers & KYC' }]} />
+      <Tabs active={tab} onChange={setTab} tabs={[{ id: 'users', label: <><Icon name="users" /> All users</> }, { id: 'managers', label: <><Icon name="hotel" /> Managers & KYC</> }]} />
       {tab === 'users' ? <AllUsers onToggle={onToggle} /> : <Managers onToggle={onToggle} />}
       <ConfirmDialog
         open={Boolean(toggling)}

@@ -8,11 +8,12 @@ import Spinner from '../../components/Spinner';
 import { EmptyState, ErrorState } from '../../components/States';
 import { Field, PageHeader, StatCard } from '../../components/ui';
 import { HotelFilter } from './Dashboard';
+import Icon from '../../components/Icon';
 
 const ALERT_LABEL = { LOW_STOCK: ['Low stock', 'amber'], EXPIRING_SOON: ['Expiring soon', 'amber'], EXPIRED: ['Expired', 'red'] };
 const COPY = {
-  HOTEL: { title: 'Hotel inventory', subtitle: 'Linen, amenities, housekeeping and maintenance stock.', icon: '📦' },
-  RESTAURANT: { title: 'Restaurant inventory', subtitle: 'Food and beverage stock with expiry tracking.', icon: '🍽️' },
+  HOTEL: { title: 'Hotel inventory', subtitle: 'Linen, amenities, housekeeping and maintenance stock.', icon: 'inventory' },
+  RESTAURANT: { title: 'Restaurant inventory', subtitle: 'Food and beverage stock with expiry tracking.', icon: 'restaurant' },
 };
 
 function ItemForm({ scope, initial, onClose, onSaved }) {
@@ -78,7 +79,7 @@ export default function Inventory({ scope }) {
   const s = state.data && state.data.summary;
   return (
     <div className="stack">
-      <PageHeader title={`${copy.icon} ${copy.title}`} subtitle={copy.subtitle} actions={<button type="button" className="btn" onClick={() => setEditing({})}>+ Add item</button>} />
+      <PageHeader title={<><Icon name={copy.icon} /> {copy.title}</>} subtitle={copy.subtitle} actions={<button type="button" className="btn" onClick={() => setEditing({})}>+ Add item</button>} />
       {s && (
         <div className="grid grid-4">
           <StatCard label="Total items" value={s.totalItems} />
@@ -96,7 +97,7 @@ export default function Inventory({ scope }) {
       </div>
       {state.loading && !state.data && <Spinner />}
       {state.error && <ErrorState message={state.error} onRetry={state.reload} />}
-      {state.data && (state.data.items.length === 0 ? <EmptyState icon={copy.icon} title="No items match" /> : (
+      {state.data && (state.data.items.length === 0 ? <EmptyState icon={<Icon name={copy.icon} />} title="No items match" /> : (
         <div className="card table-wrap">
           <table>
             <thead><tr><th>Item</th><th>Hotel</th><th>Category</th><th>Quantity</th><th>Reorder level</th><th>Expiry</th><th>Alerts</th><th /></tr></thead>
@@ -106,7 +107,7 @@ export default function Inventory({ scope }) {
                   <td><b>{i.name}</b></td><td><small>{i.hotel.name}</small></td><td>{i.category}</td>
                   <td className="mono">{i.quantity} {i.unit}</td><td className="mono">{i.reorderLevel} {i.unit}</td>
                   <td>{i.expiryDate ? date(i.expiryDate) : <small>—</small>}</td>
-                  <td><div className="chips">{i.alerts.map((a) => <span key={a} className={`badge ${ALERT_LABEL[a][1]}`}>⚠ {ALERT_LABEL[a][0]}</span>)}</div></td>
+                  <td><div className="chips">{i.alerts.map((a) => <span key={a} className={`badge ${ALERT_LABEL[a][1]}`}><Icon name="warning" /> {ALERT_LABEL[a][0]}</span>)}</div></td>
                   <td className="row" style={{ gap: '0.3rem', flexWrap: 'nowrap' }}>
                     <button type="button" className="btn ghost sm" onClick={() => setAdjusting(i)}>± Stock</button>
                     <button type="button" className="btn secondary sm" onClick={() => setEditing(i)}>Edit</button>

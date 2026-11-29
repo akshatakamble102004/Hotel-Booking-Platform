@@ -22,4 +22,8 @@ async function cancel(req, res) {
   res.json({ success: true, data: await bookingService.cancelBooking(req.user, req.params.id) });
 }
 
-module.exports = { create, list, get, cancel };
+async function activeAtHotel(req, res) {
+  res.json({ success: true, data: await bookingService.activeBookingForHotelPage(req.user, Number(req.params.id)) });
+}
+
+module.exports = { create, list, get, cancel, activeAtHotel };

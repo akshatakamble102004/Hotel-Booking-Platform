@@ -67,7 +67,8 @@ export const hotelApi = {
   list: (params) => data(http.get('/hotels', { params })),
   get: (id) => data(http.get(`/hotels/${id}`)),
   rooms: (id) => data(http.get(`/hotels/${id}/rooms`)),
-  nearby: (id, params) => data(http.get(`/hotels/${id}/nearby`, { params })),
+  // First lookup for an area can take a minute (public OpenStreetMap servers); results are cached afterwards.
+  nearby: (id, params) => data(http.get(`/hotels/${id}/nearby`, { params, timeout: 120000 })),
   reviews: (id, params) => data(http.get(`/hotels/${id}/reviews`, { params })),
   submitReview: (id, body) => data(http.post(`/hotels/${id}/reviews`, body)),
   quote: (id, roomId, params) => data(http.get(`/hotels/${id}/rooms/${roomId}/quote`, { params })),
@@ -91,6 +92,7 @@ export const bookingApi = {
   list: (params) => data(http.get('/bookings', { params })),
   get: (id) => data(http.get(`/bookings/${id}`)),
   cancel: (id) => data(http.post(`/bookings/${id}/cancel`)),
+  activeAtHotel: (hotelId) => data(http.get(`/travellers/me/hotels/${hotelId}/active-booking`)),
 };
 
 const crud = (base) => ({

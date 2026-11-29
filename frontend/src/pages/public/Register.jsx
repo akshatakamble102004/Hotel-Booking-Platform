@@ -8,12 +8,13 @@ import OtpVerify from '../../components/OtpVerify';
 import PhoneInput from '../../components/PhoneInput';
 import Avatar from '../../components/Avatar';
 import { joinPhone, phoneError } from '../../utils/geo';
+import Icon from '../../components/Icon';
 
 // The verified email + its short-lived registration token survive a page refresh in this tab only.
 const STORE = 'shms_registration';
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const PHOTO_MAX_MB = 2;
-const ROLES = [['TRAVELLER', '🧳 I am travelling'], ['MANAGER', '🏨 I manage a hotel']];
+const ROLES = [['TRAVELLER', 'I am travelling', 'luggage'], ['MANAGER', 'I manage a hotel', 'hotel']];
 
 function loadSaved() {
   try {
@@ -28,7 +29,7 @@ function Steps({ step }) {
     <ol className="steps" aria-label="Registration progress">
       {items.map((label, i) => (
         <li key={label} className={i + 1 < step ? 'done' : i + 1 === step ? 'current' : ''} aria-current={i + 1 === step ? 'step' : undefined}>
-          <span className="dot">{i + 1 < step ? '✓' : i + 1}</span>{label}
+          <span className="dot">{i + 1 < step ? <Icon name="check" /> : i + 1}</span>{label}
         </li>
       ))}
     </ol>
@@ -153,9 +154,24 @@ export default function Register() {
   }
 
   return (
-    <div className="auth-page">
-      <div className="card auth-card stack">
-        <Link to="/" className="brand">🏨 StayWise</Link>
+    <div className="auth-split">
+      <div className="auth-image">
+        <img
+          src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=1200&q=75"
+          alt=""
+          loading="eager"
+        />
+        <div className="auth-image-overlay">
+          <Link to="/" className="brand"><Icon name="hotel" /> StayWise</Link>
+          <h2>Start your journey with StayWise</h2>
+          <p>Create an account for personalised recommendations, smart pricing and sustainable travel insights.</p>
+        </div>
+      </div>
+      <div className="auth-form-side">
+      <div className="card stack" style={{ maxWidth: 500 }}>
+        <div className="auth-form-side-brand" style={{ display: 'none' }}>
+          <Link to="/" className="brand"><Icon name="hotel" /> StayWise</Link>
+        </div>
         <Steps step={step} />
 
         {step === 1 && (
@@ -165,8 +181,8 @@ export default function Register() {
               <p className="muted" style={{ margin: 0 }}>Start with your email address. We&apos;ll send you a 6-digit code to verify it.</p>
             </div>
             <div className="row" role="radiogroup" aria-label="Account type">
-              {ROLES.map(([r, label]) => (
-                <button key={r} type="button" role="radio" aria-checked={role === r} className={`chip ${role === r ? 'on' : ''}`} style={{ padding: '0.5rem 0.9rem' }} onClick={() => setRole(r)}>{label}</button>
+              {ROLES.map(([r, label, icon]) => (
+                <button key={r} type="button" role="radio" aria-checked={role === r} className={`chip ${role === r ? 'on' : ''}`} style={{ padding: '0.5rem 0.9rem' }} onClick={() => setRole(r)}><Icon name={icon} /> {label}</button>
               ))}
             </div>
             {role === 'MANAGER' && <div className="notice">After registering, log in and submit your KYC documents. The manager dashboard unlocks once an administrator approves them — email verification alone does not approve a manager.</div>}
@@ -218,7 +234,7 @@ export default function Register() {
               <label htmlFor="verified-email">Email address</label>
               <div className="verified-field">
                 <input id="verified-email" value={verified.email} readOnly aria-readonly="true" />
-                <span className="badge green">✓ Verified</span>
+                <span className="badge green"><Icon name="check" /> Verified</span>
               </div>
               <small className="help">Wrong address? <button type="button" className="link-btn" onClick={restart}>Start again with a different email</button></small>
             </div>
@@ -239,6 +255,7 @@ export default function Register() {
             <button type="submit" className="btn" disabled={busy}>{busy ? <><span className="spinner sm" style={{ borderTopColor: '#fff' }} /> Creating account…</> : 'Create account'}</button>
           </form>
         )}
+      </div>
       </div>
     </div>
   );

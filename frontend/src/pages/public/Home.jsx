@@ -2,14 +2,19 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { homePathFor, useAuth } from '../../context/AuthContext';
 import { money } from '../../utils/format';
+import Icon from '../../components/Icon';
+import Footer from '../../components/Footer';
+import HeroCarousel from '../../components/HeroCarousel';
+import RevealSection from '../../components/RevealSection';
+import { Field } from '../../components/ui';
 
 const FEATURES = [
-  ['🤝', 'Hybrid recommendations', 'Content, collaborative and review-aspect scores combined, with reasons you can read.'],
-  ['💹', 'Dynamic pricing', 'A Q-learning agent sets fair nightly prices from demand, availability and lead time.'],
-  ['🌿', 'Transparent green score', 'Energy, water, transport, walkability and reviews — every point explained.'],
-  ['🗺️', 'Trip planner & nearby', 'Day-by-day itineraries with OpenStreetMap places, weather and holidays.'],
-  ['🔎', 'Review intelligence', 'Sentiment, aspect scores and rating-text inconsistency flags.'],
-  ['📊', 'Manager analytics', 'Cancellation risk, ADR and demand forecasts, neighbourhood growth, inventory alerts.'],
+  ['recommended', 'Hybrid recommendations', 'Content, collaborative and review-aspect scores combined, with reasons you can read.'],
+  ['pricing', 'Dynamic pricing', 'A Q-learning agent sets fair nightly prices from demand, availability and lead time.'],
+  ['leaf', 'Transparent green score', 'Energy, water, transport, walkability and reviews — every point explained.'],
+  ['map', 'Trip planner & nearby', 'Day-by-day itineraries with OpenStreetMap places, weather and holidays.'],
+  ['reviewIntel', 'Review intelligence', 'Sentiment, aspect scores and rating-text inconsistency flags.'],
+  ['analytics', 'Manager analytics', 'Cancellation risk, ADR and demand forecasts, neighbourhood growth, inventory alerts.'],
 ];
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
@@ -17,23 +22,30 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
 function Stars({ value }) {
   if (!value) return <span className="muted" style={{ fontSize: '0.8rem' }}>No reviews yet</span>;
   const full = Math.round(Number(value));
-  return <span style={{ color: '#b08f52', fontSize: '0.9rem' }}>{'★'.repeat(full)}{'☆'.repeat(5 - full)} <span style={{ color: 'inherit', fontSize: '0.78rem', opacity: 0.75 }}>{Number(value).toFixed(1)}</span></span>;
+  return (
+    <span className="star-rating">
+      {'★'.repeat(full)}<span className="empty">{'★'.repeat(5 - full)}</span>
+      <span className="value">{Number(value).toFixed(1)}</span>
+    </span>
+  );
 }
 
 function HotelResultCard({ hotel }) {
   return (
-    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
-        <h3 style={{ margin: 0, fontSize: '1rem' }}>{hotel.name}</h3>
-        {hotel.greenScore != null && <span className="badge green" style={{ flexShrink: 0 }}>🌿 {Math.round(hotel.greenScore)}</span>}
+    <article className="result-card">
+      <div className="body">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
+          <h3>{hotel.name}</h3>
+          {hotel.greenScore != null && <span className="badge green"><Icon name="leaf" /> {Math.round(hotel.greenScore)}</span>}
+        </div>
+        <small className="muted"><Icon name="location" /> {hotel.neighbourhood}{hotel.city ? `, ${hotel.city}` : ''} {hotel.starRating ? `· ${'★'.repeat(hotel.starRating)} ${hotel.starRating}-star` : ''}</small>
+        <Stars value={hotel.avgRating} />
+        <div className="footer">
+          <span style={{ fontWeight: 700, fontSize: '1.1rem', color: 'var(--navy)' }}>{money(hotel.minPrice)}<small style={{ fontWeight: 400 }}>/night</small></span>
+          <Link to="/login" state={{ from: `/traveller/hotels/${hotel.id}` }} className="btn sm">View</Link>
+        </div>
       </div>
-      <small style={{ color: 'var(--muted)' }}>📍 {hotel.neighbourhood}{hotel.city ? `, ${hotel.city}` : ''} · {'★'.repeat(hotel.starRating || 0)} {hotel.starRating ? `${hotel.starRating}-star` : ''}</small>
-      <Stars value={hotel.avgRating} />
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.25rem' }}>
-        <span style={{ fontWeight: 700 }}>{money(hotel.minPrice)}<small style={{ fontWeight: 400 }}>/night</small></span>
-        <Link to="/login" state={{ from: `/traveller/hotels/${hotel.id}` }} className="btn sm">View →</Link>
-      </div>
-    </div>
+    </article>
   );
 }
 
@@ -66,79 +78,111 @@ export default function Home() {
   }
 
   return (
-    <>
-      <header className="navbar">
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+      <header className="navbar" style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 100, background: 'transparent', borderBottom: 'none', boxShadow: 'none' }}>
         <div className="navbar-inner">
-          <span className="brand">🏨 StayWise</span>
+          <span className="brand" style={{ color: '#fff' }}><Icon name="hotel" /> StayWise</span>
           <div style={{ flex: 1 }} />
-          <Link to="/login" className="btn secondary sm">Log in</Link>
-          <Link to="/register" className="btn sm">Sign up</Link>
+          <Link to="/login" className="btn secondary sm" style={{ background: 'rgba(255,255,255,0.08)', borderColor: 'rgba(255,255,255,0.2)', color: '#fff' }}>Log in</Link>
+          <Link to="/register" className="btn sm" style={{ background: 'var(--gold)', color: 'var(--navy)' }}>Sign up</Link>
         </div>
       </header>
-      <main className="container stack" style={{ gap: '1.5rem' }}>
-        <section className="hero">
-          <h1>Smart hospitality for travellers and hotel managers</h1>
-          <p>Personalised stays, fair dynamic prices and data-driven hotel operations on one platform.</p>
-          <form className="row" onSubmit={handleSearch} style={{ marginTop: '0.5rem' }}>
+
+      <section className="premium-hero">
+        <HeroCarousel />
+        <div className="premium-hero-overlay" />
+        <div className="premium-hero-content">
+          <p className="section-label" style={{ color: 'var(--gold-300)' }}>Smart hospitality platform</p>
+          <h1>Find your next <em>perfect</em> stay</h1>
+          <p>Personalised recommendations, fair dynamic prices and data-driven hotel operations — all on one platform.</p>
+          <div className="row" style={{ gap: '0.75rem' }}>
+            <Link to="/register" className="btn accent" style={{ padding: '0.7rem 1.75rem', fontSize: '0.95rem' }}>Get started free</Link>
+            <Link to="/login" className="btn secondary" style={{ background: 'rgba(255,255,255,0.1)', borderColor: 'rgba(255,255,255,0.3)', color: '#fff', padding: '0.7rem 1.75rem' }}>Sign in</Link>
+          </div>
+        </div>
+      </section>
+
+      <div className="hero-search-wrap">
+        <form className="premium-search" onSubmit={handleSearch}>
+          <Field label="Search">
             <input
-              style={{ flex: 2, minWidth: 220, background: 'rgba(255,255,255,0.15)', color: 'white', border: '1px solid rgba(255,255,255,0.4)', '::placeholder': { color: 'rgba(255,255,255,0.7)' } }}
-              placeholder="Search hotels by name, area or city…"
+              placeholder="Hotel name, neighbourhood or city…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Search hotels"
+              style={{ borderRadius: 10 }}
             />
-            <button type="submit" className="btn" style={{ background: 'var(--accent)', color: 'var(--primary)' }} disabled={searching}>
-              {searching ? 'Searching…' : 'Search'}
-            </button>
-            <Link to="/register" className="btn secondary">Sign up free</Link>
-          </form>
-        </section>
+          </Field>
+          <button type="submit" className="btn accent" disabled={searching} style={{ borderRadius: 10, minWidth: 120 }}>
+            <Icon name="search" /> {searching ? 'Searching…' : 'Search'}
+          </button>
+        </form>
+      </div>
 
-        {searchError && (
-          <div className="notice danger">{searchError}</div>
-        )}
+      <main className="container" style={{ flex: 1 }}>
+        {searchError && <div className="notice danger" style={{ marginTop: '1.5rem' }}>{searchError}</div>}
 
         {results && (
-          <section className="stack" style={{ gap: '0.75rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h2 style={{ margin: 0 }}>
+          <RevealSection className="page-section">
+            <div className="section-head">
+              <h2>
                 {results.total === 0 ? 'No hotels found' : `${results.total} hotel${results.total === 1 ? '' : 's'} found`}
                 {search ? ` for "${search}"` : ''}
               </h2>
-              <Link to="/login" className="btn secondary sm">Log in to book</Link>
+              <Link to="/login">Log in to book</Link>
             </div>
             {results.total === 0 ? (
-              <div className="card" style={{ textAlign: 'center', padding: '2rem' }}>
-                <div style={{ fontSize: '2rem' }}>🏨</div>
+              <div className="card" style={{ textAlign: 'center', padding: '3rem' }}>
+                <div style={{ fontSize: '2.5rem', color: 'var(--muted)', marginBottom: '0.5rem' }}><Icon name="hotel" /></div>
                 <p>No hotels match your search. Try a different name or neighbourhood.</p>
                 <button type="button" className="btn secondary sm" onClick={() => { setResults(null); setSearch(''); }}>Clear search</button>
               </div>
             ) : (
               <>
-                <div className="grid grid-3">
+                <div className="grid grid-3" style={{ marginTop: '1rem' }}>
                   {results.items.map((h) => <HotelResultCard key={h.id} hotel={h} />)}
                 </div>
                 {results.total > 6 && (
-                  <p className="muted" style={{ textAlign: 'center' }}>
+                  <p className="muted" style={{ textAlign: 'center', marginTop: '1rem' }}>
                     Showing top 6 of {results.total}. <Link to="/login">Log in</Link> to browse all and filter by price, green score and more.
                   </p>
                 )}
               </>
             )}
-          </section>
+          </RevealSection>
         )}
 
-        <section className="grid grid-3">
-          {FEATURES.map(([icon, title, text]) => (
-            <div key={title} className="card">
-              <div style={{ fontSize: '1.6rem' }}>{icon}</div>
-              <h3>{title}</h3>
-              <p className="muted" style={{ margin: 0 }}>{text}</p>
+        <RevealSection className="page-section">
+          <div className="section-head">
+            <div>
+              <p className="section-label">Why StayWise</p>
+              <h2>Intelligent hospitality, transparent by design</h2>
             </div>
-          ))}
-        </section>
-        <p className="muted" style={{ textAlign: 'center' }}>Academic research prototype. Hotels, reviews and places shown in demo mode are synthetic and labelled as demo data.</p>
+          </div>
+          <div className="grid grid-3" style={{ marginTop: '1.25rem' }}>
+            {FEATURES.map(([icon, title, text]) => (
+              <div key={title} className="feature-card">
+                <div className="feature-icon"><Icon name={icon} /></div>
+                <h3>{title}</h3>
+                <p className="muted" style={{ margin: 0, fontSize: '0.9rem', lineHeight: 1.6 }}>{text}</p>
+              </div>
+            ))}
+          </div>
+        </RevealSection>
+
+        <RevealSection className="cta-section" style={{ marginTop: '1rem' }}>
+          <h2>Ready to discover your next stay?</h2>
+          <p>Join StayWise for personalised hotel recommendations, smart pricing and sustainability insights.</p>
+          <div className="row" style={{ justifyContent: 'center', gap: '0.75rem' }}>
+            <Link to="/register" className="btn accent" style={{ padding: '0.7rem 2rem' }}>Create free account</Link>
+            <Link to="/login" className="btn secondary" style={{ background: 'transparent', color: '#fff', borderColor: 'rgba(255,255,255,0.3)' }}>Sign in</Link>
+          </div>
+        </RevealSection>
+
+        <p className="muted" style={{ textAlign: 'center', marginTop: '2rem', fontSize: '0.82rem' }}>Academic research prototype. Hotels, reviews and places shown in demo mode are synthetic and labelled as demo data.</p>
       </main>
-    </>
+
+      <Footer />
+    </div>
   );
 }

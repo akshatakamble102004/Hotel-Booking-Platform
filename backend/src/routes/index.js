@@ -79,6 +79,7 @@ router.get('/recommendations', authenticate, TRAVELLER, h(traveller.recommendati
 router.post('/trips/plan', authenticate, TRAVELLER, validate(v.tripPlan), h(traveller.planTrip));
 router.post('/bookings', authenticate, TRAVELLER, validate(v.booking), h(bookings.create));
 router.get('/bookings', authenticate, TRAVELLER, h(bookings.list));
+router.get('/travellers/me/hotels/:id/active-booking', authenticate, TRAVELLER, validate([v.idParam()]), h(bookings.activeAtHotel));
 router.get('/bookings/:id', authenticate, TRAVELLER, validate([v.idParam()]), h(bookings.get));
 router.post('/bookings/:id/cancel', authenticate, TRAVELLER, validate([v.idParam()]), h(bookings.cancel));
 router.post('/reviews/analyze', authenticate, validate(v.reviewAnalyze), h(reviews.analyze));

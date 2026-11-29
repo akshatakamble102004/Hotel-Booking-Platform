@@ -7,6 +7,7 @@ import Modal from '../../components/Modal';
 import Spinner from '../../components/Spinner';
 import { DemoBadge, EmptyState, ErrorState } from '../../components/States';
 import { Field, PageHeader } from '../../components/ui';
+import Icon from '../../components/Icon';
 
 /** All hotel listings on the platform. Hiding a listing removes it from travellers without deleting data. */
 export default function AdminHotels() {
@@ -45,7 +46,7 @@ export default function AdminHotels() {
       </div>
       {state.loading && !d && <Spinner />}
       {state.error && <ErrorState message={state.error} onRetry={state.reload} />}
-      {d && (d.items.length === 0 ? <EmptyState icon="🏨" title="No hotels match" /> : (
+      {d && (d.items.length === 0 ? <EmptyState icon={<Icon name="hotel" />} title="No hotels match" /> : (
         <div className="card table-wrap">
           <table>
             <thead><tr><th>Hotel</th><th>Manager</th><th>Rooms</th><th>Bookings</th><th>Rating</th><th>Green</th><th>Added</th><th>Listing</th><th /></tr></thead>
